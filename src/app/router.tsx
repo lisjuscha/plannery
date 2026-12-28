@@ -15,6 +15,7 @@ import { BudgetTab } from '@/modules/money/Budget'
 import { Sparen } from '@/modules/money/Sparen'
 import { Anlagen } from '@/modules/money/Anlagen'
 import { Vertraege } from '@/modules/money/Vertraege'
+import { Termine } from '@/modules/money/Termine'
 import { ResetLayout } from '@/modules/reset/ResetLayout'
 import { Atmen } from '@/modules/reset/Atmen'
 import { Qigong } from '@/modules/reset/Qigong'
@@ -50,6 +51,7 @@ const routes: RouteObject[] = [
           { path: 'sparen', element: <Sparen /> },
           { path: 'anlagen', element: <Anlagen /> },
           { path: 'vertraege', element: <Vertraege /> },
+          { path: 'termine', element: <Termine /> },
         ],
       },
       {

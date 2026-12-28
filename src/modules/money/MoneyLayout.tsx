@@ -7,6 +7,7 @@ const TABS = [
   { to: '/money/sparen', label: 'Sparen' },
   { to: '/money/anlagen', label: 'Anlagen' },
   { to: '/money/vertraege', label: 'Verträge' },
+  { to: '/money/termine', label: 'Termine' },
 ]
 
 export function MoneyLayout() {
