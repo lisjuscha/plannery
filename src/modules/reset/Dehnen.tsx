@@ -1,7 +1,6 @@
-import { Placeholder } from '@/components/ui/Page'
+import { RoutineRunner } from './RoutineRunner'
+import { STRETCH_ROUTINES } from './stretches'
 
 export function Dehnen() {
-  return (
-    <Placeholder note="Geführte Dehn-Routine nach Körperbereich mit Timer-Ring, Seitenwechsel und Wake-Lock — kommt als Nächstes, zusammen mit Qigong." />
-  )
+  return <RoutineRunner routines={STRETCH_ROUTINES} kind="dehnen" />
 }

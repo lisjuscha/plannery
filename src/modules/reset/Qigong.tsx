@@ -1,7 +1,6 @@
-import { Placeholder } from '@/components/ui/Page'
+import { RoutineRunner } from './RoutineRunner'
+import { QIGONG_FORMS } from './qigongForms'
 
 export function Qigong() {
-  const note =
-    'Geführte Qigong-Form (z.B. Acht Brokate) mit Bewegungs-Sequenz, Timer-Ring, Atem-Cue und Wake-Lock — kommt als Nächstes, zusammen mit Dehnen.'
-  return <Placeholder note={note} />
+  return <RoutineRunner routines={QIGONG_FORMS} kind="qigong" />
 }
