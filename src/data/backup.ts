@@ -3,7 +3,7 @@ import { db } from '@/firebase'
 import { COLLECTIONS } from './collections'
 
 interface BackupFile {
-  app: 'plannery-atelier'
+  app: 'plannery'
   version: 1
   exportedAt: string
   data: Record<string, Array<Record<string, unknown>>>
@@ -18,7 +18,7 @@ export async function exportBackup(uid: string): Promise<void> {
     data[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
   }
   const file: BackupFile = {
-    app: 'plannery-atelier',
+    app: 'plannery',
     version: 1,
     exportedAt: new Date().toISOString(),
     data,
@@ -36,7 +36,7 @@ export async function exportBackup(uid: string): Promise<void> {
 export async function importBackup(uid: string, fileText: string): Promise<number> {
   if (!db) throw new Error('Firestore nicht initialisiert')
   const parsed = JSON.parse(fileText) as BackupFile
-  if (parsed.app !== 'plannery-atelier') throw new Error('Keine gültige Plannery-Backup-Datei')
+  if (parsed.app !== 'plannery') throw new Error('Keine gültige Plannery-Backup-Datei')
 
   let count = 0
   for (const name of COLLECTIONS) {

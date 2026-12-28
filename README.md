@@ -28,7 +28,7 @@ Ohne `.env`-Werte startet die App trotzdem und zeigt einen Setup-Screen.
 1. Repo auf GitHub anlegen (public) und pushen.
 2. **Settings → Pages → Source: GitHub Actions.**
 3. Die sechs `VITE_FB_*`-Werte als **Repository Secrets** hinterlegen (Settings → Secrets → Actions).
-4. Push auf `main` → Workflow baut & deployt automatisch nach `https://<user>.github.io/plannery-atelier/`.
+4. Push auf `main` → Workflow baut & deployt automatisch nach `https://<user>.github.io/plannery/`.
 
 ## Backup
 Daten liegen automatisch in Firestore und kommen nach Login auf jedem Gerät zurück — auch nach „Browserdaten löschen". Zusätzlich: **Einstellungen → Backup** erlaubt Export/Import als JSON-Datei.

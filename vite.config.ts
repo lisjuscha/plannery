@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import path from 'node:path'
 
 // base must match the GitHub Pages repo name for correct asset paths.
-const base = '/plannery-atelier/'
+const base = '/plannery/'
 
 export default defineConfig({
   base,
