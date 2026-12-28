@@ -5,6 +5,7 @@ import { Today } from '@/modules/planner/Today'
 import { ClosetHome } from '@/modules/closet/ClosetHome'
 import { WellnessLayout } from '@/modules/wellness/WellnessLayout'
 import { Ernaehrung } from '@/modules/wellness/Ernaehrung'
+import { Zutaten } from '@/modules/wellness/Zutaten'
 import { Rezepte } from '@/modules/wellness/Rezepte'
 import { Workouts } from '@/modules/wellness/Workouts'
 import { Einkauf } from '@/modules/wellness/Einkauf'
@@ -25,6 +26,7 @@ const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="/wellness/ernaehrung" replace /> },
           { path: 'ernaehrung', element: <Ernaehrung /> },
+          { path: 'zutaten', element: <Zutaten /> },
           { path: 'rezepte', element: <Rezepte /> },
           { path: 'workouts', element: <Workouts /> },
           { path: 'einkauf', element: <Einkauf /> },

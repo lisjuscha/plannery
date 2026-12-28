@@ -50,6 +50,25 @@ export interface NutritionGoals {
   waterMl: number
 }
 
+export type IngredientCategory =
+  | 'Protein'
+  | 'Kohlenhydrate'
+  | 'Gemüse'
+  | 'Obst'
+  | 'Milchprodukte'
+  | 'Fett'
+  | 'Gewürze'
+  | 'Sonstiges'
+
+/** Zutat mit Nährwerten je 100 g. */
+export interface Ingredient extends BaseDoc {
+  name: string
+  category: IngredientCategory
+  per100: { kcal: number; protein: number; carbs: number; fat: number }
+  favorite?: boolean
+  inStock?: boolean // „im Vorrat" für Vorschläge
+}
+
 export const DEFAULT_GOALS: NutritionGoals = {
   kcal: 2000,
   protein: 90,

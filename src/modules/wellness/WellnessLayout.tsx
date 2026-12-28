@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 
 const TABS = [
   { to: '/wellness/ernaehrung', label: 'Ernährung' },
+  { to: '/wellness/zutaten', label: 'Zutaten' },
   { to: '/wellness/rezepte', label: 'Rezepte' },
   { to: '/wellness/workouts', label: 'Workouts' },
   { to: '/wellness/einkauf', label: 'Einkauf' },

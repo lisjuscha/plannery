@@ -1,19 +1,58 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, ShoppingBasket, UtensilsCrossed } from 'lucide-react'
+import { Plus, Pencil, Trash2, ShoppingBasket, UtensilsCrossed, Sparkles } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
-import type { Recipe, ShoppingItem } from './types'
+import { todayKey } from '@/lib/date'
+import { RezeptGenerator } from './RezeptGenerator'
+import type { GenRecipe } from './generator'
+import type { Recipe, ShoppingItem, Meal, Ingredient } from './types'
 
 const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
 
 export function Rezepte() {
   const recipes = useRepo<Recipe>('recipes')
   const shopping = useRepo<ShoppingItem>('shoppingItems')
+  const ingredients = useRepo<Ingredient>('ingredients')
+  const meals = useRepo<Meal>('meals')
   const [editing, setEditing] = useState<Recipe | null>(null)
   const [creating, setCreating] = useState(false)
+  const [genOpen, setGenOpen] = useState(false)
   const [added, setAdded] = useState<string | null>(null)
+
+  async function saveGenerated(r: GenRecipe) {
+    try {
+      await recipes.add({
+        title: r.title,
+        servings: 1,
+        ingredients: r.items.map((it) => `${it.grams} g ${it.ingredient.name}`),
+        steps: r.steps.join('\n'),
+        tags: [r.style, r.mealType],
+      } as Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>)
+      toast('Rezept gespeichert')
+      setGenOpen(false)
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+    }
+  }
+
+  async function logGenerated(r: GenRecipe) {
+    try {
+      await meals.add({
+        date: todayKey(),
+        name: r.title,
+        kcal: Math.round(r.nutrition.kcal),
+        protein: Math.round(r.nutrition.protein),
+        carbs: Math.round(r.nutrition.carbs),
+        fat: Math.round(r.nutrition.fat),
+      } as Omit<Meal, 'id' | 'createdAt' | 'updatedAt'>)
+      toast('Als Mahlzeit geloggt')
+      setGenOpen(false)
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Loggen fehlgeschlagen', 'error')
+    }
+  }
 
   async function addToShopping(r: Recipe) {
     try {
@@ -33,7 +72,10 @@ export function Rezepte() {
 
   return (
     <div>
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex justify-end gap-2">
+        <button className="btn-ghost" onClick={() => setGenOpen(true)}>
+          <Sparkles className="h-4 w-4" /> Vorschlag
+        </button>
         <button className="btn-primary" onClick={() => setCreating(true)}>
           <Plus className="h-4 w-4" /> Rezept
         </button>
@@ -122,6 +164,14 @@ export function Rezepte() {
             toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
           }
         }}
+      />
+
+      <RezeptGenerator
+        open={genOpen}
+        onClose={() => setGenOpen(false)}
+        ingredients={ingredients.items}
+        onSaveRecipe={saveGenerated}
+        onLogMeal={logGenerated}
       />
     </div>
   )
