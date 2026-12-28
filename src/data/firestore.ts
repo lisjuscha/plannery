@@ -84,3 +84,33 @@ export async function updateItem<T extends object>(
 export async function removeItem(uid: string, name: string, id: string) {
   await deleteDoc(doc(colRef(uid, name), id))
 }
+
+/**
+ * Bequemer Modul-Hook: Live-Daten + an die aktuelle uid gebundene Mutationen.
+ * Spart den uid-Boilerplate in jedem Modul.
+ */
+export function useRepo<T extends BaseDoc>(
+  name: string,
+  constraints: QueryConstraint[] = [orderBy('createdAt', 'desc')],
+) {
+  const { user } = useAuth()
+  const { data, loading } = useCollection<T>(name, constraints)
+  const uid = user?.uid
+
+  return {
+    items: data,
+    loading,
+    add: (payload: Omit<T, 'id' | 'createdAt' | 'updatedAt'>) => {
+      if (!uid) throw new Error('Nicht eingeloggt')
+      return createItem(uid, name, payload)
+    },
+    update: (id: string, patch: Partial<Omit<T, 'id'>>) => {
+      if (!uid) throw new Error('Nicht eingeloggt')
+      return updateItem(uid, name, id, patch)
+    },
+    remove: (id: string) => {
+      if (!uid) throw new Error('Nicht eingeloggt')
+      return removeItem(uid, name, id)
+    },
+  }
+}
