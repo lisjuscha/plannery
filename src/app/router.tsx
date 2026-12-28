@@ -12,6 +12,7 @@ import { Einkauf } from '@/modules/wellness/Einkauf'
 import { MoneyLayout } from '@/modules/money/MoneyLayout'
 import { Uebersicht } from '@/modules/money/Uebersicht'
 import { BudgetTab } from '@/modules/money/Budget'
+import { Sparen } from '@/modules/money/Sparen'
 import { Anlagen } from '@/modules/money/Anlagen'
 import { Vertraege } from '@/modules/money/Vertraege'
 import { ResetLayout } from '@/modules/reset/ResetLayout'
@@ -46,6 +47,7 @@ const routes: RouteObject[] = [
         children: [
           { index: true, element: <Uebersicht /> },
           { path: 'budget', element: <BudgetTab /> },
+          { path: 'sparen', element: <Sparen /> },
           { path: 'anlagen', element: <Anlagen /> },
           { path: 'vertraege', element: <Vertraege /> },
         ],

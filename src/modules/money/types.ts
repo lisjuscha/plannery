@@ -15,6 +15,13 @@ export interface Budget extends BaseDoc {
   monthlyLimit: number
 }
 
+export interface SavingsGoal extends BaseDoc {
+  title: string
+  target: number
+  saved: number
+  deadline?: string // YYYY-MM-DD
+}
+
 export type Interval = 'monatlich' | 'vierteljährlich' | 'halbjährlich' | 'jährlich'
 
 export interface Contract extends BaseDoc {

@@ -4,6 +4,7 @@ import { cn } from '@/lib/cn'
 const TABS = [
   { to: '/money', label: 'Übersicht', end: true },
   { to: '/money/budget', label: 'Budget' },
+  { to: '/money/sparen', label: 'Sparen' },
   { to: '/money/anlagen', label: 'Anlagen' },
   { to: '/money/vertraege', label: 'Verträge' },
 ]
