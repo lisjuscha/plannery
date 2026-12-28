@@ -19,7 +19,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Heute', icon: CalendarDays, end: true },
   { to: '/closet', label: 'Closet', icon: Shirt },
-  { to: '/wellness/rezepte', label: 'Wellness', icon: Leaf },
+  { to: '/wellness/ernaehrung', label: 'Wellness', icon: Leaf },
   { to: '/money', label: 'Money', icon: Wallet },
   { to: '/reset', label: 'Reset', icon: Sparkles },
   { to: '/diary', label: 'Diary', icon: BookHeart },

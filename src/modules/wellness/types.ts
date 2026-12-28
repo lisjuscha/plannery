@@ -25,3 +25,35 @@ export interface ShoppingItem extends BaseDoc {
   checked: boolean
   fromRecipe?: string
 }
+
+/** Eine geloggte Mahlzeit (Nährwerte je Portion/Eintrag). */
+export interface Meal extends BaseDoc {
+  date: string // YYYY-MM-DD
+  name: string
+  kcal: number
+  protein?: number
+  carbs?: number
+  fat?: number
+}
+
+/** Ein Wasser-Eintrag (eine Portion, z.B. 250 ml). */
+export interface WaterEntry extends BaseDoc {
+  date: string
+  ml: number
+}
+
+export interface NutritionGoals {
+  kcal: number
+  protein: number
+  carbs: number
+  fat: number
+  waterMl: number
+}
+
+export const DEFAULT_GOALS: NutritionGoals = {
+  kcal: 2000,
+  protein: 90,
+  carbs: 230,
+  fat: 70,
+  waterMl: 2000,
+}
