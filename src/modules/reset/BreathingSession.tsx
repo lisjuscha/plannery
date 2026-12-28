@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Pause, Play, X } from 'lucide-react'
 import { PHASE_LABEL, type BreathPhase, type BreathProgram } from './types'
 import { useWakeLock } from './useWakeLock'
@@ -21,17 +21,16 @@ function buildPhases(program: BreathProgram, totalSec: number): Timed[] {
   return out
 }
 
-function scaleFor(type: BreathPhase['type'], p: number): number {
-  // 0.55 (klein) … 1 (groß)
+function phaseAnimStyle(type: BreathPhase['type'] | undefined, seconds: number): CSSProperties {
   switch (type) {
     case 'in':
-      return 0.55 + 0.45 * p
+      return { animation: `breatheIn ${seconds}s linear forwards` }
     case 'out':
-      return 1 - 0.45 * p
+      return { animation: `breatheOut ${seconds}s linear forwards` }
     case 'hold':
-      return 1
-    case 'holdOut':
-      return 0.55
+      return { transform: 'scale(1)' }
+    default:
+      return { transform: 'scale(0.55)' }
   }
 }
 
@@ -123,8 +122,6 @@ export function BreathingSession({
 
   const idx = phases.findIndex((p) => elapsed >= p.start && elapsed < p.end)
   const phase = phases[idx] ?? phases[phases.length - 1]
-  const within = phase ? Math.min(1, (elapsed - phase.start) / (phase.end - phase.start)) : 0
-  const scale = phase ? scaleFor(phase.type, within) : 0.55
   const phaseRemain = phase ? Math.ceil(phase.end - elapsed) : 0
   const totalRemain = Math.max(0, Math.ceil(totalSec - elapsed))
 
@@ -147,18 +144,20 @@ export function BreathingSession({
       <p className="text-sm text-muted">{program.name}</p>
 
       <div className="relative my-10 flex h-72 w-72 items-center justify-center">
+        <div className="absolute rounded-full bg-accent/20" style={{ width: '18rem', height: '18rem' }} />
         <div
-          className="absolute rounded-full bg-accent/20"
-          style={{ width: '18rem', height: '18rem' }}
+          key={idx}
+          className="breath-anim absolute rounded-full bg-accent/40"
+          style={{
+            width: '18rem',
+            height: '18rem',
+            ...phaseAnimStyle(phase?.type, phase ? phase.end - phase.start : 0),
+            animationPlayState: paused ? 'paused' : 'running',
+          }}
         />
-        <div
-          className="flex items-center justify-center rounded-full bg-accent/40 transition-transform duration-200 ease-linear"
-          style={{ width: '18rem', height: '18rem', transform: `scale(${scale})` }}
-        >
-          <div className="text-center">
-            <p className="text-2xl font-medium">{phase ? PHASE_LABEL[phase.type] : ''}</p>
-            <p className="text-sm text-muted tabular-nums">{phaseRemain}</p>
-          </div>
+        <div className="relative text-center">
+          <p className="text-2xl font-medium">{phase ? PHASE_LABEL[phase.type] : ''}</p>
+          <p className="text-sm text-muted tabular-nums">{phaseRemain}</p>
         </div>
       </div>
 

@@ -68,6 +68,19 @@
   }
 }
 
+/* Atemkreis-Animationen (bewusst von reduce-motion ausgenommen) */
+@keyframes breatheIn {
+  from { transform: scale(0.55); }
+  to { transform: scale(1); }
+}
+@keyframes breatheOut {
+  from { transform: scale(1); }
+  to { transform: scale(0.55); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  *:not(.breath-anim) {
+    animation: none !important;
+    transition: none !important;
+  }
 }
