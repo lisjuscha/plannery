@@ -3,6 +3,7 @@ import { Plus, Pencil, Trash2, Dumbbell, Clock } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { toast } from '@/components/ui/toast'
 import { formatLong } from '@/lib/date'
 import type { Workout } from './types'
 
@@ -79,10 +80,15 @@ export function Workouts() {
             setEditing(null)
           }}
           onSave={async (data) => {
-            if (editing) await update(editing.id, data)
-            else await add(data)
-            setCreating(false)
-            setEditing(null)
+            try {
+              if (editing) await update(editing.id, data)
+              else await add(data)
+              toast(editing ? 'Workout aktualisiert' : 'Workout gespeichert')
+              setCreating(false)
+              setEditing(null)
+            } catch (e) {
+              toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+            }
           }}
         />
       </Modal>

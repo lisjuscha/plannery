@@ -3,6 +3,7 @@ import { Moon, Sun, LogOut, Settings as SettingsIcon } from 'lucide-react'
 import { Nav } from './Nav'
 import { useTheme } from './theme'
 import { useAuth } from '@/auth/AuthProvider'
+import { Toaster } from '@/components/ui/toast'
 
 export function Layout() {
   const { theme, toggle } = useTheme()
@@ -36,6 +37,7 @@ export function Layout() {
       </main>
 
       <Nav />
+      <Toaster />
     </div>
   )
 }

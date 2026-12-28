@@ -30,8 +30,11 @@ if (firebaseConfigured) {
   app = initializeApp(cfg as Required<typeof cfg>)
   authInstance = getAuth(app)
   // Offline-first: lokaler Cache + Sync über mehrere Tabs.
+  // ignoreUndefinedProperties: leere Optional-Felder (undefined) werden weggelassen
+  // statt den Schreibvorgang abzulehnen.
   dbInstance = initializeFirestore(app, {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    ignoreUndefinedProperties: true,
   })
 }
 

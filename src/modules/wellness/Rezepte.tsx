@@ -3,6 +3,7 @@ import { Plus, Pencil, Trash2, ShoppingBasket, UtensilsCrossed } from 'lucide-re
 import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { toast } from '@/components/ui/toast'
 import type { Recipe, ShoppingItem } from './types'
 
 const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
@@ -15,14 +16,19 @@ export function Rezepte() {
   const [added, setAdded] = useState<string | null>(null)
 
   async function addToShopping(r: Recipe) {
-    for (const ing of r.ingredients) {
-      await shopping.add({ name: ing, checked: false, fromRecipe: r.title } as Omit<
-        ShoppingItem,
-        'id' | 'createdAt' | 'updatedAt'
-      >)
+    try {
+      for (const ing of r.ingredients) {
+        await shopping.add({ name: ing, checked: false, fromRecipe: r.title } as Omit<
+          ShoppingItem,
+          'id' | 'createdAt' | 'updatedAt'
+        >)
+      }
+      setAdded(r.id)
+      toast(`${r.ingredients.length} Zutaten in die Einkaufsliste`)
+      setTimeout(() => setAdded(null), 2000)
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Fehler beim Hinzufügen', 'error')
     }
-    setAdded(r.id)
-    setTimeout(() => setAdded(null), 2000)
   }
 
   return (
@@ -106,10 +112,15 @@ export function Rezepte() {
           setEditing(null)
         }}
         onSave={async (data) => {
-          if (editing) await recipes.update(editing.id, data)
-          else await recipes.add(data)
-          setCreating(false)
-          setEditing(null)
+          try {
+            if (editing) await recipes.update(editing.id, data)
+            else await recipes.add(data)
+            toast(editing ? 'Rezept aktualisiert' : 'Rezept gespeichert')
+            setCreating(false)
+            setEditing(null)
+          } catch (e) {
+            toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+          }
         }}
       />
     </div>

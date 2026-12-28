@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus, Trash2, Check, ShoppingBasket } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { toast } from '@/components/ui/toast'
 import type { ShoppingItem } from './types'
 
 export function Einkauf() {
@@ -13,9 +14,13 @@ export function Einkauf() {
     e.preventDefault()
     const n = name.trim()
     if (!n) return
-    await add({ name: n, qty: qty.trim() || undefined, checked: false } as Omit<ShoppingItem, 'id' | 'createdAt' | 'updatedAt'>)
-    setName('')
-    setQty('')
+    try {
+      await add({ name: n, qty: qty.trim() || undefined, checked: false } as Omit<ShoppingItem, 'id' | 'createdAt' | 'updatedAt'>)
+      setName('')
+      setQty('')
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Hinzufügen fehlgeschlagen', 'error')
+    }
   }
 
   const open = items.filter((i) => !i.checked)
