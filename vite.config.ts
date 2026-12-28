@@ -1,0 +1,44 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
+import path from 'node:path'
+
+// base must match the GitHub Pages repo name for correct asset paths.
+const base = '/plannery-atelier/'
+
+export default defineConfig({
+  base,
+  resolve: {
+    alias: { '@': path.resolve(__dirname, 'src') },
+  },
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icons/favicon.svg'],
+      manifest: {
+        name: 'Plannery Atelier',
+        short_name: 'Plannery',
+        description: 'Dein ästhetischer digitaler All-in-one-Planner.',
+        theme_color: '#F4F1EC',
+        background_color: '#F4F1EC',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: base,
+        scope: base,
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallback: `${base}index.html`,
+        // Firestore/Google traffic must never be served from the SW cache.
+        navigateFallbackDenylist: [/^\/__/, /firestore\.googleapis\.com/, /identitytoolkit/],
+      },
+      devOptions: { enabled: false },
+    }),
+  ],
+})
