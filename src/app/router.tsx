@@ -10,7 +10,11 @@ import { Rezepte } from '@/modules/wellness/Rezepte'
 import { Workouts } from '@/modules/wellness/Workouts'
 import { Einkauf } from '@/modules/wellness/Einkauf'
 import { MoneyHome } from '@/modules/money/MoneyHome'
-import { ResetHome } from '@/modules/reset/ResetHome'
+import { ResetLayout } from '@/modules/reset/ResetLayout'
+import { Atmen } from '@/modules/reset/Atmen'
+import { Qigong } from '@/modules/reset/Qigong'
+import { Dehnen } from '@/modules/reset/Dehnen'
+import { Verlauf } from '@/modules/reset/Verlauf'
 import { Diary } from '@/modules/diary/Diary'
 
 const routes: RouteObject[] = [
@@ -33,7 +37,17 @@ const routes: RouteObject[] = [
         ],
       },
       { path: 'money', element: <MoneyHome /> },
-      { path: 'reset', element: <ResetHome /> },
+      {
+        path: 'reset',
+        element: <ResetLayout />,
+        children: [
+          { index: true, element: <Navigate to="/reset/atmen" replace /> },
+          { path: 'atmen', element: <Atmen /> },
+          { path: 'qigong', element: <Qigong /> },
+          { path: 'dehnen', element: <Dehnen /> },
+          { path: 'verlauf', element: <Verlauf /> },
+        ],
+      },
       { path: 'diary', element: <Diary /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <Navigate to="/" replace /> },

@@ -16,6 +16,7 @@ export const COLLECTIONS = [
   'meals',
   'water',
   'ingredients',
+  'resetSessions',
 ] as const
 
 export type CollectionName = (typeof COLLECTIONS)[number]

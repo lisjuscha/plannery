@@ -21,6 +21,6 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/closet', label: 'Closet', icon: Shirt },
   { to: '/wellness/ernaehrung', label: 'Wellness', icon: Leaf },
   { to: '/money', label: 'Money', icon: Wallet },
-  { to: '/reset', label: 'Reset', icon: Sparkles },
+  { to: '/reset/atmen', label: 'Reset', icon: Sparkles },
   { to: '/diary', label: 'Diary', icon: BookHeart },
 ]
