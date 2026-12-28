@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { orderBy } from 'firebase/firestore'
-import { Plus, Pencil, Trash2, BookHeart } from 'lucide-react'
+import { Plus, Pencil, Trash2, BookHeart, RefreshCw, Lightbulb } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
 import { Page } from '@/components/ui/Page'
 import { formatLong, todayKey } from '@/lib/date'
+import { JOURNAL_PROMPTS } from '@/content/journalPrompts'
 import { MOODS, moodOf, type DiaryEntry, type MoodKey } from './types'
 
 export function Diary() {
@@ -117,6 +118,7 @@ function DiaryForm({
   const [mood, setMood] = useState<MoodKey | undefined>(entry?.mood)
   const [title, setTitle] = useState(entry?.title ?? '')
   const [text, setText] = useState(entry?.text ?? '')
+  const [prompt, setPrompt] = useState(() => Math.floor(Math.random() * JOURNAL_PROMPTS.length))
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -157,6 +159,28 @@ function DiaryForm({
         <span className="text-muted">Titel (optional)</span>
         <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
+      <div className="rounded-xl border border-line bg-surface p-3">
+        <div className="flex items-start gap-2">
+          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <p className="flex-1 text-sm italic text-muted">{JOURNAL_PROMPTS[prompt]}</p>
+          <button
+            type="button"
+            onClick={() => setPrompt((p) => (p + 1) % JOURNAL_PROMPTS.length)}
+            className="shrink-0 text-muted hover:text-ink"
+            aria-label="Anderer Impuls"
+          >
+            <RefreshCw className="h-4 w-4" />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => setText((t) => (t ? `${t}\n\n${JOURNAL_PROMPTS[prompt]}\n` : `${JOURNAL_PROMPTS[prompt]}\n`))}
+          className="mt-2 text-xs text-accent hover:underline"
+        >
+          Als Startpunkt übernehmen
+        </button>
+      </div>
+
       <label className="block text-sm">
         <span className="text-muted">Dein Eintrag</span>
         <textarea

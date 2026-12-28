@@ -3,9 +3,13 @@ import { Download, Upload } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
 import { exportBackup, importBackup } from '@/data/backup'
+import { TOGGLEABLE_MODULES } from './navItems'
+import { isEnabled, setModule, useModulePrefs } from './modulePrefs'
+import { cn } from '@/lib/cn'
 
 export function Settings() {
   const { user } = useAuth()
+  const prefs = useModulePrefs()
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -40,7 +44,45 @@ export function Settings() {
 
   return (
     <Page title="Einstellungen" subtitle={user?.email ?? undefined}>
-      <div className="card space-y-4 p-6">
+      <div className="space-y-4">
+        <div className="card p-6">
+          <h2 className="text-lg">Module</h2>
+          <p className="mt-1 text-sm text-muted">
+            Blende Bereiche aus, die du nicht nutzt — sie verschwinden aus Navigation und Startseite.
+          </p>
+          <ul className="mt-4 divide-y divide-line">
+            {TOGGLEABLE_MODULES.map((m) => {
+              const on = isEnabled(prefs, m.key)
+              return (
+                <li key={m.key} className="flex items-center justify-between py-3">
+                  <span className="flex items-center gap-3">
+                    <m.icon className="h-5 w-5 text-accent" strokeWidth={1.75} />
+                    {m.label}
+                  </span>
+                  <button
+                    role="switch"
+                    aria-checked={on}
+                    aria-label={`${m.label} ${on ? 'ausschalten' : 'einschalten'}`}
+                    onClick={() => setModule(m.key, !on)}
+                    className={cn(
+                      'relative h-6 w-11 rounded-full transition-colors',
+                      on ? 'bg-accent' : 'bg-line',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform',
+                        on ? 'translate-x-[1.375rem]' : 'translate-x-0.5',
+                      )}
+                    />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+
+        <div className="card space-y-4 p-6">
         <div>
           <h2 className="text-lg">Backup</h2>
           <p className="mt-1 text-sm text-muted">
@@ -58,6 +100,7 @@ export function Settings() {
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={onImport} />
         </div>
         {msg && <p className="text-sm text-accent">{msg}</p>}
+        </div>
       </div>
     </Page>
   )

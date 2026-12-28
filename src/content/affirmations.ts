@@ -1,0 +1,23 @@
+/** Sanfte Tagesaffirmationen (Homescreen). */
+export const AFFIRMATIONS = [
+  'Ich darf heute langsam machen.',
+  'Ich bin genug, so wie ich bin.',
+  'Ich atme ein, ich lasse los.',
+  'Jeder kleine Schritt zählt.',
+  'Ich darf Dinge in meinem Tempo tun.',
+  'Heute bin ich freundlich zu mir selbst.',
+  'Ich vertraue darauf, dass ich wachse.',
+  'Ich muss nicht perfekt sein, um wertvoll zu sein.',
+  'Ich darf stolz auf mich sein.',
+  'Ruhe ist auch Produktivität.',
+  'Ich entscheide, worauf ich meine Energie richte.',
+  'Ich bin genau da, wo ich sein soll.',
+  'Ich darf Pausen machen, ohne mich zu rechtfertigen.',
+  'Mein Wert hängt nicht von meiner Leistung ab.',
+  'Ich lasse Gedanken kommen und gehen.',
+  'Heute suche ich nach kleinen schönen Momenten.',
+  'Ich darf um Hilfe bitten.',
+  'Ich bin dankbar für meinen Körper.',
+  'Ich wachse jeden Tag ein kleines Stück.',
+  'Ich bin ruhig, klar und bei mir.',
+]

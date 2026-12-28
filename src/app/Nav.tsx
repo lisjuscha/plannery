@@ -1,9 +1,12 @@
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/cn'
 import { NAV_ITEMS } from './navItems'
+import { isEnabled, useModulePrefs } from './modulePrefs'
 
 /** Mobile: fixierte Bottom-Nav. Desktop (md+): linke Sidebar. */
 export function Nav() {
+  const prefs = useModulePrefs()
+  const items = NAV_ITEMS.filter((i) => isEnabled(prefs, i.key))
   return (
     <>
       {/* Bottom-Nav (mobil) */}
@@ -13,7 +16,7 @@ export function Nav() {
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <ul className="mx-auto flex max-w-xl items-stretch justify-between px-1">
-          {NAV_ITEMS.map((item) => (
+          {items.map((item) => (
             <li key={item.to} className="flex-1">
               <NavLink
                 to={item.to}
@@ -43,7 +46,7 @@ export function Nav() {
           <p className="text-xs text-muted">Atelier</p>
         </div>
         <ul className="mt-8 space-y-1">
-          {NAV_ITEMS.map((item) => (
+          {items.map((item) => (
             <li key={item.to}>
               <NavLink
                 to={item.to}
