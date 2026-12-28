@@ -58,3 +58,18 @@ export const CONTRACT_CATEGORIES = [
 ]
 
 export const INTERVALS: Interval[] = ['monatlich', 'vierteljährlich', 'halbjährlich', 'jährlich']
+
+export type AssetType = 'Aktie' | 'ETF' | 'Krypto' | 'Sonstiges'
+export const ASSET_TYPES: AssetType[] = ['Aktie', 'ETF', 'Krypto', 'Sonstiges']
+
+export interface Position extends BaseDoc {
+  name: string
+  type: AssetType
+  /** Ticker-Symbol für Live-Kurse (z.B. AAPL, VWCE). Leer = manueller Kurs. */
+  ticker?: string
+  quantity: number
+  buyPrice?: number
+  currentPrice?: number
+  /** Zeitpunkt des letzten Kurs-Abrufs (ISO). */
+  pricedAt?: string
+}

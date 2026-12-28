@@ -86,9 +86,30 @@ export async function removeItem(uid: string, name: string, id: string) {
 }
 
 /**
- * Bequemer Modul-Hook: Live-Daten + an die aktuelle uid gebundene Mutationen.
- * Spart den uid-Boilerplate in jedem Modul.
+ * App-Einstellungen als ein Dokument users/{uid}/settings/app.
+ * Für kleine, synchronisierte Schlüssel wie den Kurs-API-Key.
  */
+export function useAppSettings() {
+  const { user } = useAuth()
+  const [settings, setSettings] = useState<Record<string, unknown>>({})
+
+  useEffect(() => {
+    if (!user || !db) {
+      setSettings({})
+      return
+    }
+    return onSnapshot(doc(db, 'users', user.uid, 'settings', 'app'), (snap) => {
+      setSettings(snap.data() ?? {})
+    })
+  }, [user?.uid])
+
+  async function set(patch: Record<string, unknown>) {
+    if (!user || !db) throw new Error('Nicht eingeloggt')
+    await setDoc(doc(db, 'users', user.uid, 'settings', 'app'), patch, { merge: true })
+  }
+
+  return { settings, set }
+}
 export function useRepo<T extends BaseDoc>(
   name: string,
   constraints: QueryConstraint[] = [orderBy('createdAt', 'desc')],
