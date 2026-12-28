@@ -9,7 +9,7 @@ import { Workouts } from '@/modules/wellness/Workouts'
 import { Einkauf } from '@/modules/wellness/Einkauf'
 import { MoneyHome } from '@/modules/money/MoneyHome'
 import { ResetHome } from '@/modules/reset/ResetHome'
-import { DiaryHome } from '@/modules/diary/DiaryHome'
+import { Diary } from '@/modules/diary/Diary'
 
 const routes: RouteObject[] = [
   {
@@ -30,7 +30,7 @@ const routes: RouteObject[] = [
       },
       { path: 'money', element: <MoneyHome /> },
       { path: 'reset', element: <ResetHome /> },
-      { path: 'diary', element: <DiaryHome /> },
+      { path: 'diary', element: <Diary /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

@@ -5,6 +5,7 @@ export const COLLECTIONS = [
   'diaryEntries',
   'moneyTx',
   'savingsGoals',
+  'budgets',
   'closetItems',
   'outfits',
   'posts',
