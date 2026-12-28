@@ -26,6 +26,7 @@ export function RezeptGenerator({
     () => (onlyStock ? ingredients.filter((i) => i.inStock) : ingredients),
     [ingredients, onlyStock],
   )
+  const stockCount = useMemo(() => ingredients.filter((i) => i.inStock).length, [ingredients])
   // nonce erzwingt Neu-Würfeln
   const recipe = useMemo(() => generateRecipe(pool, style, mealType), [pool, style, mealType, nonce])
 
@@ -51,10 +52,17 @@ export function RezeptGenerator({
           </label>
         </div>
 
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} />
-          <span>Nur Zutaten aus dem Vorrat</span>
-        </label>
+        <div className="text-sm">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} />
+            <span>Nur Zutaten aus dem Vorrat</span>
+          </label>
+          <p className="mt-1 text-xs text-muted">
+            „Vorrat" = was du zu Hause hast. Im Tab „Zutaten" bei einer Zutat auf „Vorrat" tippen, um sie zu
+            markieren. Aktiv schlägt der Generator nur aus diesen Zutaten vor.{' '}
+            <span className={stockCount === 0 ? 'text-red-500' : ''}>{stockCount} markiert</span>.
+          </p>
+        </div>
 
         {!recipe ? (
           <div className="card p-6 text-center text-sm text-muted">
