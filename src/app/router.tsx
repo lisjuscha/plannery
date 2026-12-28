@@ -9,7 +9,10 @@ import { Zutaten } from '@/modules/wellness/Zutaten'
 import { Rezepte } from '@/modules/wellness/Rezepte'
 import { Workouts } from '@/modules/wellness/Workouts'
 import { Einkauf } from '@/modules/wellness/Einkauf'
-import { MoneyHome } from '@/modules/money/MoneyHome'
+import { MoneyLayout } from '@/modules/money/MoneyLayout'
+import { Uebersicht } from '@/modules/money/Uebersicht'
+import { BudgetTab } from '@/modules/money/Budget'
+import { Vertraege } from '@/modules/money/Vertraege'
 import { ResetLayout } from '@/modules/reset/ResetLayout'
 import { Atmen } from '@/modules/reset/Atmen'
 import { Qigong } from '@/modules/reset/Qigong'
@@ -36,7 +39,15 @@ const routes: RouteObject[] = [
           { path: 'einkauf', element: <Einkauf /> },
         ],
       },
-      { path: 'money', element: <MoneyHome /> },
+      {
+        path: 'money',
+        element: <MoneyLayout />,
+        children: [
+          { index: true, element: <Uebersicht /> },
+          { path: 'budget', element: <BudgetTab /> },
+          { path: 'vertraege', element: <Vertraege /> },
+        ],
+      },
       {
         path: 'reset',
         element: <ResetLayout />,
