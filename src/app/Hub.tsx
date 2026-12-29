@@ -20,7 +20,7 @@ export function Hub() {
             className="group overflow-hidden rounded-2xl border border-line bg-card shadow-soft transition-transform hover:-translate-y-0.5"
           >
             <div className="bg-accent-soft/60 px-4 pb-2 pt-3">
-              <span className="font-script text-sm text-accent">{m.tagline}</span>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-accent/70">{m.tagline}</span>
             </div>
             <div className="flex items-center gap-3 p-4">
               <m.icon className="h-6 w-6 shrink-0 text-accent" strokeWidth={1.75} />

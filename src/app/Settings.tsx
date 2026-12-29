@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Upload, Lock, Trash2, LogOut } from 'lucide-react'
+import { Download, Upload, Lock, Trash2, LogOut, Monitor, Sun, Moon, type LucideIcon } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
 import { useDisplayName } from './profile'
@@ -319,10 +319,10 @@ function AppearanceCard() {
   const t = useT()
   const { mode, palette, scriptFont, setMode, setPalette, setScriptFont } = useTheme()
   const langMode = useLangMode()
-  const modes: [Mode, string][] = [
-    ['system', t('System', 'System')],
-    ['light', t('Hell', 'Light')],
-    ['dark', t('Dunkel', 'Dark')],
+  const modes: [Mode, LucideIcon, string][] = [
+    ['system', Monitor, t('System', 'System')],
+    ['light', Sun, t('Hell', 'Light')],
+    ['dark', Moon, t('Dunkel', 'Dark')],
   ]
   const langs: [LangMode, string][] = [
     ['system', t('System', 'System')],
@@ -334,18 +334,21 @@ function AppearanceCard() {
       <h2 className="text-lg">{t('Erscheinungsbild', 'Appearance')}</h2>
       <p className="mt-1 text-sm text-muted">
         {t(
-          'Standard folgt deinem iOS-Modus. Du kannst umschalten und eine Farbpalette wählen.',
-          'Default follows your iOS mode. You can switch it and pick a colour palette.',
+          'Standard folgt deinem iOS-Modus. Du kannst umschalten und eine Palette wählen.',
+          'Default follows your iOS mode. You can switch it and pick a palette.',
         )}
       </p>
-      <div className="mt-3 inline-flex rounded-full border border-line bg-surface p-1">
-        {modes.map(([id, label]) => (
+
+      <div className="mt-3 inline-flex gap-1 rounded-full border border-line bg-surface p-1">
+        {modes.map(([id, Icon, label]) => (
           <button
             key={id}
             onClick={() => setMode(id)}
-            className={cn('rounded-full px-4 py-1.5 text-sm transition-colors', mode === id ? 'bg-accent text-white' : 'text-muted')}
+            aria-label={label}
+            aria-pressed={mode === id}
+            className={cn('flex h-9 w-11 items-center justify-center rounded-full transition-colors', mode === id ? 'bg-accent text-white' : 'text-muted')}
           >
-            {label}
+            <Icon className="h-4 w-4" />
           </button>
         ))}
       </div>
@@ -364,19 +367,18 @@ function AppearanceCard() {
       </div>
 
       <p className="mb-2 mt-4 text-sm text-muted">{t('Farbpalette', 'Colour palette')}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         {PALETTES.map((p) => (
           <button
             key={p.id}
             onClick={() => setPalette(p.id)}
-            className={cn(
-              'flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors',
-              palette === p.id ? 'border-accent bg-accent-soft' : 'border-line hover:bg-accent-soft/50',
-            )}
+            aria-label={t(p.name, p.nameEn)}
             aria-pressed={palette === p.id}
+            className={cn('flex items-center gap-1 rounded-full border-2 p-1.5 transition-colors', palette === p.id ? 'border-accent' : 'border-transparent hover:border-line')}
           >
-            <span className="h-4 w-4 rounded-full" style={{ background: p.swatch }} />
-            {t(p.name, p.nameEn)}
+            {p.dots.map((c, i) => (
+              <span key={i} className="h-5 w-5 rounded-full border border-black/10" style={{ background: c }} />
+            ))}
           </button>
         ))}
       </div>

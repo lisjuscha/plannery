@@ -61,7 +61,7 @@ export function Habits() {
 
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="font-script text-2xl text-accent">little rituals</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-accent/70">little rituals</p>
           <h2 className="text-xl">{t('Tägliche Rituale', 'Daily rituals')}</h2>
         </div>
         <div className="flex items-center gap-3">

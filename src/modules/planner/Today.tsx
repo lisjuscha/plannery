@@ -37,7 +37,7 @@ export function Today() {
       {/* Decorative greeting banner */}
       <div className="relative overflow-hidden rounded-3xl border border-line/60 bg-gradient-to-br from-accent-soft via-accent-soft/40 to-card p-6 shadow-soft">
         <Sparkles className="absolute right-4 top-4 h-5 w-5 text-accent/40" strokeWidth={1.5} />
-        <p className="font-script text-base text-accent/80">one step at a time</p>
+        <p className="text-[11px] uppercase tracking-[0.2em] text-accent/70">one step at a time</p>
         <p className="mt-1 font-script text-4xl leading-tight text-accent">
           {greeting}
           {name ? `, ${name}` : ''}

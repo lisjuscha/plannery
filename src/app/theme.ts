@@ -7,6 +7,8 @@ export interface Palette {
   name: string
   nameEn: string
   swatch: string
+  /** Three representative colours for the icon-style palette picker. */
+  dots: [string, string, string]
 }
 
 /** Selectable decorative (script) fonts for the headings/taglines. */
@@ -18,8 +20,6 @@ export interface ScriptFont {
 export const SCRIPT_FONTS: ScriptFont[] = [
   { id: 'pinyon', name: 'Pinyon', family: '"Pinyon Script", cursive' },
   { id: 'dancing', name: 'Dancing', family: '"Dancing Script", cursive' },
-  { id: 'greatvibes', name: 'Great Vibes', family: '"Great Vibes", cursive' },
-  { id: 'parisienne', name: 'Parisienne', family: '"Parisienne", cursive' },
 ]
 function fontFamily(id: string): string {
   return (SCRIPT_FONTS.find((f) => f.id === id) ?? SCRIPT_FONTS[0]).family
@@ -27,11 +27,10 @@ function fontFamily(id: string): string {
 
 /** Selectable colour palettes (token values live in styles/theme.css). */
 export const PALETTES: Palette[] = [
-  { id: 'sandsky', name: 'Sand & Himmel', nameEn: 'Sand & Sky', swatch: '#648EC0' },
-  { id: 'cerulean', name: 'Cerulean', nameEn: 'Cerulean', swatch: '#6E8CB2' },
-  { id: 'rosecafe', name: 'Rosé Café', nameEn: 'Rosé Café', swatch: '#B46C72' },
-  { id: 'blueberry', name: 'Blaubeere', nameEn: 'Blueberry', swatch: '#5C6B8A' },
-  { id: 'orchard', name: 'Terracotta', nameEn: 'Terracotta', swatch: '#9E4B46' },
+  { id: 'sandsky', name: 'Sand & Himmel', nameEn: 'Sand & Sky', swatch: '#648EC0', dots: ['#648EC0', '#EDEAE5', '#4E3C35'] },
+  { id: 'rosecafe', name: 'Rosé Café', nameEn: 'Rosé Café', swatch: '#B46C72', dots: ['#B46C72', '#F7EEE3', '#4A262A'] },
+  { id: 'orchard', name: 'Terracotta', nameEn: 'Terracotta', swatch: '#9E4B46', dots: ['#9E4B46', '#F4F1EC', '#40362F'] },
+  { id: 'mono', name: 'Mono', nameEn: 'Mono', swatch: '#2C2C2E', dots: ['#1A1A1B', '#9A9A9A', '#F2F2F0'] },
 ]
 
 const MODE_KEY = 'plannery:mode'

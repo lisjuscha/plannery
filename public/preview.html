@@ -56,12 +56,8 @@
 
     <script>
       const FONTS = [
-        { id: 'pinyon', name: 'Pinyon Script', family: "'Pinyon Script', cursive", note: 'fein, edel (aktueller Default)' },
-        { id: 'parisienne', name: 'Parisienne', family: "'Parisienne', cursive", note: 'weich, romantisch' },
-        { id: 'greatvibes', name: 'Great Vibes', family: "'Great Vibes', cursive", note: 'fließend, elegant' },
-        { id: 'sacramento', name: 'Sacramento', family: "'Sacramento', cursive", note: 'cleane Monoline (Vorschlag)' },
-        { id: 'tangerine', name: 'Tangerine', family: "'Tangerine', cursive", note: 'sehr fein, kalligrafisch (Vorschlag)' },
-        { id: 'dancing', name: 'Dancing Script', family: "'Dancing Script', cursive", note: 'verspielt (aktuell)' },
+        { id: 'pinyon', name: 'Pinyon Script', family: "'Pinyon Script', cursive", note: 'fein, edel (Default)' },
+        { id: 'dancing', name: 'Dancing Script', family: "'Dancing Script', cursive", note: 'weicher, handschriftlich' },
       ]
       const fontsEl = document.getElementById('fonts')
       FONTS.forEach((f) => {
@@ -79,18 +75,15 @@
         { name: 'Sand & Sky',
           light: ['#EDEAE5','#F3F0EB','#FAF8F4','#4E3C35','#8C8278','#E0DBD3','#648EC0','#D8E5F3'],
           dark:  ['#14161A','#1A1D22','#21252B','#E6EAF0','#969EAA','#323841','#96B8DC','#263242'] },
-        { name: 'Cerulean',
-          light: ['#F6F2E5','#FAF6EB','#FDFBF3','#2A1E1A','#807064','#E9E2D2','#6E8CB2','#DCE6F2'],
-          dark:  ['#15161A','#1B1D22','#22252B','#EAECF0','#9CA2AC','#333840','#96B6D6','#283240'] },
         { name: 'Rosé Café',
           light: ['#F7EEE3','#FAF3EA','#FEFAF5','#4A262A','#9C7678','#EEE1D8','#B46C72','#FADFE0'],
           dark:  ['#1A1516','#201A1B','#272022','#F4EAE9','#BC9EA0','#3C3133','#D4949A','#3E2D2F'] },
-        { name: 'Blueberry',
-          light: ['#F2F4F7','#F6F8FA','#FCFDFF','#2F3A55','#6C707C','#DEE2E9','#5C6B8A','#DBE2ED'],
-          dark:  ['#12151B','#181C23','#1F242C','#E4E8F0','#969EAC','#303742','#96AACA','#263040'] },
         { name: 'Terracotta',
           light: ['#F4F1EC','#F8F5F0','#FCFAF6','#40362F','#80766C','#E4DED6','#9E4B46','#F0DDD6'],
           dark:  ['#181513','#1E1B18','#25211E','#F0EAE4','#AAA094','#39332E','#D27E74','#402E2A'] },
+        { name: 'Mono',
+          light: ['#F6F6F5','#FAFAF9','#FFFFFF','#1A1A1B','#6B6B6B','#E4E4E2','#2C2C2E','#E8E8E6'],
+          dark:  ['#0B0C0E','#121417','#16181C','#ECEDEF','#A3A9B4','#34383F','#6E7784','#2A2E34'] },
       ]
       function mock(mode, c) {
         const [bg, surface, card, ink, muted, line, accent, soft] = c
