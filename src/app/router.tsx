@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { createHashRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { Layout } from './Layout'
+import { Hub } from './Hub'
 import { Today } from '@/modules/planner/Today'
 
 /** Heavy modules load on demand (keeps the initial bundle — and cold start — small). */
@@ -37,7 +38,8 @@ const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { index: true, element: <Today /> },
-      { path: 'uebersicht', element: <Tracker /> },
+      { path: 'uebersicht', element: <Hub /> },
+      { path: 'tracker', element: <Tracker /> },
       {
         path: 'closet',
         element: <ClosetLayout />,

@@ -119,7 +119,7 @@ export function Tracker() {
 
   return (
     <Page
-      title={t('Übersicht', 'Overview')}
+      title={t('Tracker', 'Tracker')}
       subtitle={t('Dein Jahr in Pixeln — pro Tracker ein Wert am Tag.', 'Your year in pixels — one value per day, per tracker.')}
     >
       {trackers.length === 0 ? (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Upload, Lock, Trash2 } from 'lucide-react'
+import { Download, Upload, Lock, Trash2, LogOut } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
 import { useDisplayName } from './profile'
@@ -14,7 +14,7 @@ import { useAffirmationSource, setAffirmationSource, type AffirmationSource } fr
 import { cn } from '@/lib/cn'
 
 export function Settings() {
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
   const t = useT()
   const prefs = useModulePrefs()
   const { lock } = useCrypto()
@@ -187,6 +187,14 @@ export function Settings() {
               'End-to-end encrypted · protects your content from third parties and the provider. Does not protect against a compromised device, malware, or a passphrase that is too weak.',
             )}
           </p>
+        </div>
+
+        <div className="card p-6">
+          <h2 className="text-lg">{t('Konto', 'Account')}</h2>
+          {user?.email && <p className="mt-1 text-sm text-muted">{user.email}</p>}
+          <button className="btn-ghost mt-3" onClick={() => signOut()}>
+            <LogOut className="h-4 w-4" /> {t('Abmelden', 'Sign out')}
+          </button>
         </div>
 
         <DangerCard />

@@ -1,6 +1,8 @@
 import {
   CalendarDays,
   LayoutGrid,
+  CalendarRange,
+  Settings as SettingsIcon,
   Shirt,
   Leaf,
   Wallet,
@@ -14,16 +16,30 @@ export interface NavItem {
   to: string
   label: string
   labelEn: string
-  /** Decorative script tagline shown on the home module cards (English, stylistic). */
-  tagline: string
   icon: LucideIcon
   end?: boolean
 }
 
-/** Main modules in navigation order. */
+/** Bottom bar — kept lean: home, the module hub, the tracker, and settings. */
 export const NAV_ITEMS: NavItem[] = [
-  { key: 'home', to: '/', label: 'Heute', labelEn: 'Today', tagline: 'one step at a time', icon: CalendarDays, end: true },
-  { key: 'tracker', to: '/uebersicht', label: 'Übersicht', labelEn: 'Overview', tagline: 'a year in colour', icon: LayoutGrid },
+  { key: 'home', to: '/', label: 'Heute', labelEn: 'Today', icon: CalendarDays, end: true },
+  { key: 'hub', to: '/uebersicht', label: 'Übersicht', labelEn: 'Overview', icon: LayoutGrid },
+  { key: 'tracker', to: '/tracker', label: 'Tracker', labelEn: 'Tracker', icon: CalendarRange },
+  { key: 'settings', to: '/settings', label: 'Einstellungen', labelEn: 'Settings', icon: SettingsIcon },
+]
+
+export interface ModuleItem {
+  key: string
+  to: string
+  label: string
+  labelEn: string
+  /** Decorative script tagline for the hub cards. */
+  tagline: string
+  icon: LucideIcon
+}
+
+/** Modules reached from the Übersicht hub (and toggleable in Settings). */
+export const MODULE_ITEMS: ModuleItem[] = [
   { key: 'wellness', to: '/wellness/ernaehrung', label: 'Wellness', labelEn: 'Wellness', tagline: 'move & nourish', icon: Leaf },
   { key: 'reset', to: '/reset/atmen', label: 'Reset', labelEn: 'Reset', tagline: 'pause & breathe', icon: Sparkles },
   { key: 'diary', to: '/diary', label: 'Diary', labelEn: 'Diary', tagline: 'dear diary', icon: BookHeart },
@@ -31,5 +47,5 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'closet', to: '/closet', label: 'Closet', labelEn: 'Closet', tagline: 'style it, plan it', icon: Shirt },
 ]
 
-/** Modules that can be toggled in Settings (home is always on). */
-export const TOGGLEABLE_MODULES = NAV_ITEMS.filter((i) => i.key !== 'home')
+/** Modules that can be toggled in Settings (the hub modules). */
+export const TOGGLEABLE_MODULES = MODULE_ITEMS

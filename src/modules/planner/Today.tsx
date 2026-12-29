@@ -1,8 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { RefreshCw, Plus, Check, Trash2, Target, Sparkles } from 'lucide-react'
-import { NAV_ITEMS } from '@/app/navItems'
-import { isEnabled, useModulePrefs } from '@/app/modulePrefs'
 import { useDisplayName } from '@/app/profile'
 import { useRepo } from '@/data/firestore'
 import { toast } from '@/components/ui/toast'
@@ -21,11 +18,9 @@ export function Today() {
   const lang = useLang()
   const source = useAffirmationSource()
   const { name: displayName } = useDisplayName()
-  const prefs = useModulePrefs()
   const name = displayName || (user?.email?.split('@')[0] ?? '')
   const hour = new Date().getHours()
   const greeting = hour < 11 ? t('Guten Morgen', 'Good morning') : hour < 18 ? t('Hallo', 'Hello') : t('Guten Abend', 'Good evening')
-  const tiles = NAV_ITEMS.filter((i) => !i.end && isEnabled(prefs, i.key))
 
   const affItems = useMemo(
     () =>
@@ -65,23 +60,6 @@ export function Today() {
       </div>
 
       {/* Module cards — atelier style */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {tiles.map((tile) => (
-          <Link
-            key={tile.to}
-            to={tile.to}
-            className="group overflow-hidden rounded-2xl border border-line bg-card shadow-soft transition-transform hover:-translate-y-0.5"
-          >
-            <div className="bg-accent-soft/60 px-4 pb-2 pt-3">
-              <span className="font-script text-sm text-accent">{tile.tagline}</span>
-            </div>
-            <div className="flex items-center gap-3 p-4">
-              <tile.icon className="h-6 w-6 shrink-0 text-accent" strokeWidth={1.75} />
-              <span className="text-sm font-medium">{t(tile.label, tile.labelEn)}</span>
-            </div>
-          </Link>
-        ))}
-      </div>
 
       <Habits />
       <Tasks />
