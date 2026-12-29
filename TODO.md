@@ -4,7 +4,8 @@ Working notes for Plannery. Conventions: **code, comments and commit messages in
 user-facing strings in German (see the i18n item below).
 
 ## Repo / documentation
-- [ ] Add **screenshots or a short walkthrough video** of the app to the README (Lisa's request).
+- [ ] Add **screenshots or a short walkthrough video** of the app to the README — deferred by
+      Lisa until the app is truly final and we're happy with it.
 - [ ] README: document the **Firestore region** of the project and that **offline persistence**
       uses `persistentLocalCache` + single-tab manager (started; complete the region note).
 - [ ] Migrate remaining **German code comments → English** (incremental, mechanical).
@@ -17,12 +18,15 @@ user-facing strings in German (see the i18n item below).
   names, saved-session program names. A couple of number read-outs still use a `de-DE` locale
   (e.g. water litres) — cosmetic, revisit if wanted.
 
-## Firebase hardening (from the login/Firebase audit — console steps for Lisa)
-- [ ] Enable **App Check** (reCAPTCHA) for Firestore to block use outside the PWA.
-- [ ] Restrict the Web **API key** to the `lisjuscha.github.io` HTTP referrer.
-- [ ] Confirm **authorized domains** in Auth (lisjuscha.github.io + localhost).
-- [ ] Keep `firestore.rules` as the source of truth (publish to console on change).
-- [ ] Set a **budget alert** on the Firebase/GCP project (safety net, Spark stays free).
+## Firebase hardening
+- [x] Restrict the Web **API key** to the `lisjuscha.github.io` (+ `localhost`) HTTP referrer.
+- [x] **Authorized domains** confirmed (lisjuscha.github.io + localhost + defaults present).
+- [x] Keep `firestore.rules` as the source of truth (publish to console on change).
+- [~] **App Check** — skipped on purpose: reCAPTCHA Classic/v3 is discontinued by Google, and
+      Fraud Defense (reCAPTCHA Enterprise) is overkill for a private app. Protection already
+      rests on per-user rules + E2E encryption + the referrer-restricted key.
+- [~] **Budget alert** — N/A on the Spark plan (no billing; usage just stops at the free quota).
+      Only relevant if ever upgraded to Blaze.
 
 ## Nice to have
 - [x] **Account deletion** flow (delete all `users/{uid}` data + the auth account). In Settings.
