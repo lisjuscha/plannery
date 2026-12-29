@@ -1,32 +1,35 @@
+import { lazy } from 'react'
 import { createHashRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { Layout } from './Layout'
-import { Settings } from './Settings'
 import { Today } from '@/modules/planner/Today'
-import { Tracker } from '@/modules/tracker/TrackerPage'
-import { ClosetLayout } from '@/modules/closet/ClosetLayout'
-import { Teile } from '@/modules/closet/Teile'
-import { Outfits } from '@/modules/closet/Outfits'
-import { Kalender } from '@/modules/closet/Kalender'
-import { WellnessLayout } from '@/modules/wellness/WellnessLayout'
-import { Ernaehrung } from '@/modules/wellness/Ernaehrung'
-import { Wochenplan } from '@/modules/wellness/Wochenplan'
-import { Zutaten } from '@/modules/wellness/Zutaten'
-import { Rezepte } from '@/modules/wellness/Rezepte'
-import { Workouts } from '@/modules/wellness/Workouts'
-import { Einkauf } from '@/modules/wellness/Einkauf'
-import { MoneyLayout } from '@/modules/money/MoneyLayout'
-import { Uebersicht } from '@/modules/money/Uebersicht'
-import { BudgetTab } from '@/modules/money/Budget'
-import { Sparen } from '@/modules/money/Sparen'
-import { Anlagen } from '@/modules/money/Anlagen'
-import { Vertraege } from '@/modules/money/Vertraege'
-import { Termine } from '@/modules/money/Termine'
-import { ResetLayout } from '@/modules/reset/ResetLayout'
-import { Atmen } from '@/modules/reset/Atmen'
-import { Qigong } from '@/modules/reset/Qigong'
-import { Dehnen } from '@/modules/reset/Dehnen'
-import { Verlauf } from '@/modules/reset/Verlauf'
-import { Diary } from '@/modules/diary/Diary'
+
+/** Heavy modules load on demand (keeps the initial bundle — and cold start — small). */
+const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })))
+const Tracker = lazy(() => import('@/modules/tracker/TrackerPage').then((m) => ({ default: m.Tracker })))
+const ClosetLayout = lazy(() => import('@/modules/closet/ClosetLayout').then((m) => ({ default: m.ClosetLayout })))
+const Teile = lazy(() => import('@/modules/closet/Teile').then((m) => ({ default: m.Teile })))
+const Outfits = lazy(() => import('@/modules/closet/Outfits').then((m) => ({ default: m.Outfits })))
+const Kalender = lazy(() => import('@/modules/closet/Kalender').then((m) => ({ default: m.Kalender })))
+const WellnessLayout = lazy(() => import('@/modules/wellness/WellnessLayout').then((m) => ({ default: m.WellnessLayout })))
+const Ernaehrung = lazy(() => import('@/modules/wellness/Ernaehrung').then((m) => ({ default: m.Ernaehrung })))
+const Wochenplan = lazy(() => import('@/modules/wellness/Wochenplan').then((m) => ({ default: m.Wochenplan })))
+const Zutaten = lazy(() => import('@/modules/wellness/Zutaten').then((m) => ({ default: m.Zutaten })))
+const Rezepte = lazy(() => import('@/modules/wellness/Rezepte').then((m) => ({ default: m.Rezepte })))
+const Workouts = lazy(() => import('@/modules/wellness/Workouts').then((m) => ({ default: m.Workouts })))
+const Einkauf = lazy(() => import('@/modules/wellness/Einkauf').then((m) => ({ default: m.Einkauf })))
+const MoneyLayout = lazy(() => import('@/modules/money/MoneyLayout').then((m) => ({ default: m.MoneyLayout })))
+const Uebersicht = lazy(() => import('@/modules/money/Uebersicht').then((m) => ({ default: m.Uebersicht })))
+const BudgetTab = lazy(() => import('@/modules/money/Budget').then((m) => ({ default: m.BudgetTab })))
+const Sparen = lazy(() => import('@/modules/money/Sparen').then((m) => ({ default: m.Sparen })))
+const Anlagen = lazy(() => import('@/modules/money/Anlagen').then((m) => ({ default: m.Anlagen })))
+const Vertraege = lazy(() => import('@/modules/money/Vertraege').then((m) => ({ default: m.Vertraege })))
+const Termine = lazy(() => import('@/modules/money/Termine').then((m) => ({ default: m.Termine })))
+const ResetLayout = lazy(() => import('@/modules/reset/ResetLayout').then((m) => ({ default: m.ResetLayout })))
+const Atmen = lazy(() => import('@/modules/reset/Atmen').then((m) => ({ default: m.Atmen })))
+const Qigong = lazy(() => import('@/modules/reset/Qigong').then((m) => ({ default: m.Qigong })))
+const Dehnen = lazy(() => import('@/modules/reset/Dehnen').then((m) => ({ default: m.Dehnen })))
+const Verlauf = lazy(() => import('@/modules/reset/Verlauf').then((m) => ({ default: m.Verlauf })))
+const Diary = lazy(() => import('@/modules/diary/Diary').then((m) => ({ default: m.Diary })))
 
 const routes: RouteObject[] = [
   {

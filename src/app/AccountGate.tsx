@@ -12,9 +12,12 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const t = useT()
 
   if (!configured) return <FirebaseSetupScreen />
-  if (loading || status === 'loading' || status === 'unlocking') return <Splash>{t('Einen Moment…', 'One moment…')}</Splash>
-  // Not signed in, or signed in but no encryption yet (mid-registration):
-  if (!user || status === 'setup') return <AuthScreen />
+  if (loading) return <Splash>{t('Einen Moment…', 'One moment…')}</Splash>
+  // Not signed in → straight to the auth screen (crypto status is irrelevant without a user).
+  if (!user) return <AuthScreen />
+  if (status === 'loading' || status === 'unlocking') return <Splash>{t('Einen Moment…', 'One moment…')}</Splash>
+  // Signed in but no encryption yet (mid-registration):
+  if (status === 'setup') return <AuthScreen />
   if (status === 'locked') return <UnlockScreen />
   return <>{children}</>
 }

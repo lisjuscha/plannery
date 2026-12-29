@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { Moon, Sun, LogOut, Settings as SettingsIcon } from 'lucide-react'
 import { Nav } from './Nav'
@@ -36,7 +37,9 @@ export function Layout() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl px-4 pb-24 pt-5 md:px-8 md:pb-10">
-        <Outlet />
+        <Suspense fallback={<p className="py-16 text-center font-script text-2xl text-accent">{t('einen Moment …', 'one moment …')}</p>}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <Nav />
