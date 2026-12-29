@@ -19,11 +19,11 @@ export interface NavItem {
 /** Hauptmodule in Navigationsreihenfolge. */
 export const NAV_ITEMS: NavItem[] = [
   { key: 'home', to: '/', label: 'Heute', icon: CalendarDays, end: true },
-  { key: 'closet', to: '/closet', label: 'Closet', icon: Shirt },
   { key: 'wellness', to: '/wellness/ernaehrung', label: 'Wellness', icon: Leaf },
-  { key: 'money', to: '/money', label: 'Money', icon: Wallet },
   { key: 'reset', to: '/reset/atmen', label: 'Reset', icon: Sparkles },
   { key: 'diary', to: '/diary', label: 'Diary', icon: BookHeart },
+  { key: 'money', to: '/money', label: 'Money', icon: Wallet },
+  { key: 'closet', to: '/closet', label: 'Closet', icon: Shirt },
 ]
 
 /** Module, die in den Einstellungen ein-/ausgeschaltet werden können (Home bleibt immer an). */
