@@ -3,7 +3,7 @@ import { getAuth, type Auth } from 'firebase/auth'
 import {
   initializeFirestore,
   persistentLocalCache,
-  persistentMultipleTabManager,
+  persistentSingleTabManager,
   type Firestore,
 } from 'firebase/firestore'
 
@@ -33,7 +33,7 @@ if (firebaseConfigured) {
   // ignoreUndefinedProperties: leere Optional-Felder (undefined) werden weggelassen
   // statt den Schreibvorgang abzulehnen.
   dbInstance = initializeFirestore(app, {
-    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    localCache: persistentLocalCache({ tabManager: persistentSingleTabManager(undefined) }),
     ignoreUndefinedProperties: true,
   })
 }
