@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
+import { useDisplayName } from './profile'
 import { exportBackup, parseBackup, applyBackup, type ParsedBackup } from '@/data/backup'
 import { TOGGLEABLE_MODULES } from './navItems'
 import { isEnabled, setModule, useModulePrefs } from './modulePrefs'
@@ -61,6 +62,7 @@ export function Settings() {
   return (
     <Page title="Einstellungen" subtitle={user?.email ?? undefined}>
       <div className="space-y-4">
+        <ProfileCard />
         <div className="card p-6">
           <h2 className="text-lg">Module</h2>
           <p className="mt-1 text-sm text-muted">
@@ -162,5 +164,43 @@ export function Settings() {
         </div>
       </div>
     </Page>
+  )
+}
+
+function ProfileCard() {
+  const { name, save } = useDisplayName()
+  const [val, setVal] = useState('')
+  const [saved, setSaved] = useState(false)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => setVal(name), [name])
+
+  async function onSave() {
+    setBusy(true)
+    try {
+      await save(val)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="card p-6">
+      <h2 className="text-lg">Profil</h2>
+      <p className="mt-1 text-sm text-muted">Mit diesem Namen wirst du auf der Startseite begrüßt.</p>
+      <div className="mt-3 flex gap-2">
+        <input
+          className="input flex-1"
+          value={val}
+          onChange={(e) => setVal(e.target.value)}
+          placeholder="Dein Name"
+          autoComplete="given-name"
+        />
+        <button className="btn-primary" onClick={onSave} disabled={busy}>
+          {saved ? 'Gespeichert' : 'Speichern'}
+        </button>
+      </div>
+    </div>
   )
 }

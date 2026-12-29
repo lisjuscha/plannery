@@ -1,8 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import {
+  createUserWithEmailAndPassword,
   isSignInWithEmailLink,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   sendSignInLinkToEmail,
+  signInWithEmailAndPassword,
   signInWithEmailLink,
   signOut as fbSignOut,
   type User,
@@ -16,6 +19,9 @@ interface AuthState {
   loading: boolean
   configured: boolean
   sendLink: (email: string) => Promise<void>
+  signUp: (email: string, password: string) => Promise<void>
+  signInPassword: (email: string, password: string) => Promise<void>
+  resetPassword: (email: string) => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -66,6 +72,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!auth) throw new Error('Auth nicht initialisiert')
       await sendSignInLinkToEmail(auth, email, { url: returnUrl(), handleCodeInApp: true })
       window.localStorage.setItem(EMAIL_KEY, email)
+    },
+    async signUp(email: string, password: string) {
+      if (!auth) throw new Error('Auth nicht initialisiert')
+      await createUserWithEmailAndPassword(auth, email, password)
+    },
+    async signInPassword(email: string, password: string) {
+      if (!auth) throw new Error('Auth nicht initialisiert')
+      await signInWithEmailAndPassword(auth, email, password)
+    },
+    async resetPassword(email: string) {
+      if (!auth) throw new Error('Auth nicht initialisiert')
+      await sendPasswordResetEmail(auth, email)
     },
     async signOut() {
       if (auth) await fbSignOut(auth)

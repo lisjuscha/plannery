@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { RefreshCw, Plus, Check, Trash2, Target } from 'lucide-react'
 import { NAV_ITEMS } from '@/app/navItems'
 import { isEnabled, useModulePrefs } from '@/app/modulePrefs'
+import { useDisplayName } from '@/app/profile'
 import { useRepo } from '@/data/firestore'
 import { toast } from '@/components/ui/toast'
 import { formatLong, todayKey } from '@/lib/date'
@@ -12,8 +13,9 @@ import type { Goal, PlannerTask } from './types'
 
 export function Today() {
   const { user } = useAuth()
+  const { name: displayName } = useDisplayName()
   const prefs = useModulePrefs()
-  const name = user?.email?.split('@')[0] ?? ''
+  const name = displayName || (user?.email?.split('@')[0] ?? '')
   const hour = new Date().getHours()
   const greeting = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend'
   const tiles = NAV_ITEMS.filter((i) => !i.end && isEnabled(prefs, i.key))

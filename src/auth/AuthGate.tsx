@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from './AuthProvider'
 
 export function AuthGate({ children }: { children: ReactNode }) {
@@ -20,21 +21,58 @@ function Splash({ children }: { children: ReactNode }) {
 }
 
 function LoginScreen() {
-  const { sendLink } = useAuth()
+  const { sendLink, signInPassword, signUp, resetPassword } = useAuth()
+  const [mode, setMode] = useState<'login' | 'register' | 'link'>('login')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
   const [sent, setSent] = useState(false)
+  const [info, setInfo] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  function friendly(err: unknown): string {
+    const code = (err as { code?: string })?.code ?? ''
+    if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found'))
+      return 'E-Mail oder Passwort falsch.'
+    if (code.includes('email-already-in-use')) return 'Für diese E-Mail gibt es schon ein Konto. Melde dich an.'
+    if (code.includes('weak-password')) return 'Passwort zu schwach (min. 6 Zeichen).'
+    if (code.includes('invalid-email')) return 'E-Mail-Adresse ungültig.'
+    if (code.includes('too-many-requests')) return 'Zu viele Versuche. Bitte später erneut.'
+    return err instanceof Error ? err.message : 'Fehler'
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
     setError(null)
+    setInfo(null)
     try {
-      await sendLink(email.trim())
-      setSent(true)
+      const mail = email.trim()
+      if (mode === 'link') {
+        await sendLink(mail)
+        setSent(true)
+      } else if (mode === 'register') {
+        await signUp(mail, password)
+      } else {
+        await signInPassword(mail, password)
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Fehler beim Senden')
+      setError(friendly(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onReset() {
+    if (!email.trim()) return setError('Bitte zuerst deine E-Mail eingeben.')
+    setBusy(true)
+    setError(null)
+    try {
+      await resetPassword(email.trim())
+      setInfo('Wir haben dir eine E-Mail zum Zurücksetzen des Passworts geschickt.')
+    } catch (err) {
+      setError(friendly(err))
     } finally {
       setBusy(false)
     }
@@ -50,14 +88,12 @@ function LoginScreen() {
         {sent ? (
           <div className="mt-6 space-y-2">
             <p className="text-sm">
-              Check deine Mails — wir haben einen Login-Link an<br />
-              <span className="font-medium">{email}</span> geschickt.
+              Check deine Mails — Login-Link an<br />
+              <span className="font-medium">{email}</span>.
             </p>
-            <p className="text-xs text-muted">
-              Öffne den Link auf diesem Gerät. Kein Passwort nötig.
-            </p>
-            <button className="btn-ghost mt-2" onClick={() => setSent(false)}>
-              Andere E-Mail nutzen
+            <p className="text-xs text-muted">Öffne den Link auf diesem Gerät.</p>
+            <button className="btn-ghost mt-2" onClick={() => { setSent(false); setMode('login') }}>
+              Zurück
             </button>
           </div>
         ) : (
@@ -68,19 +104,79 @@ function LoginScreen() {
                 type="email"
                 required
                 autoComplete="email"
+                inputMode="email"
+                autoCapitalize="off"
+                autoCorrect="off"
                 className="input mt-1"
                 placeholder="du@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </label>
+
+            {mode !== 'link' && (
+              <label className="block text-sm">
+                <span className="text-muted">Passwort</span>
+                <div className="relative mt-1">
+                  <input
+                    type={show ? 'text' : 'password'}
+                    required
+                    minLength={mode === 'register' ? 8 : undefined}
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                    className="input pr-11"
+                    placeholder={mode === 'register' ? 'min. 8 Zeichen' : 'Passwort'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShow((s) => !s)}
+                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-muted"
+                    aria-label={show ? 'Passwort verbergen' : 'Passwort anzeigen'}
+                  >
+                    {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </label>
+            )}
+
             {error && <p className="text-sm text-red-500">{error}</p>}
+            {info && <p className="text-sm text-accent">{info}</p>}
+
             <button type="submit" className="btn-primary w-full" disabled={busy}>
-              {busy ? 'Senden…' : 'Login-Link senden'}
+              {busy
+                ? 'Moment…'
+                : mode === 'link'
+                  ? 'Login-Link senden'
+                  : mode === 'register'
+                    ? 'Konto erstellen'
+                    : 'Anmelden'}
             </button>
-            <p className="text-center text-xs text-muted">
-              Passwortlos. Jede E-Mail = eigener, privater Planer.
-            </p>
+
+            <div className="flex flex-col gap-1 pt-1 text-center text-xs text-accent">
+              {mode === 'login' && (
+                <>
+                  <button type="button" className="hover:underline" onClick={onReset}>
+                    Passwort vergessen?
+                  </button>
+                  <button type="button" className="hover:underline" onClick={() => { setMode('register'); setError(null) }}>
+                    Neues Konto erstellen
+                  </button>
+                </>
+              )}
+              {mode === 'register' && (
+                <button type="button" className="hover:underline" onClick={() => { setMode('login'); setError(null) }}>
+                  Ich habe schon ein Konto
+                </button>
+              )}
+              <button
+                type="button"
+                className="text-muted hover:underline"
+                onClick={() => { setMode(mode === 'link' ? 'login' : 'link'); setError(null) }}
+              >
+                {mode === 'link' ? 'Mit Passwort anmelden' : 'Stattdessen Login-Link per E-Mail'}
+              </button>
+            </div>
           </form>
         )}
       </div>
