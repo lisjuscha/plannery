@@ -62,8 +62,7 @@ async function deriveKEK(
   iterations: number,
   hash: string,
 ): Promise<CryptoKey> {
-  // NFC-Normalisierung → gleiche Passphrase ergibt auf jedem Gerät denselben Schlüssel.
-  const base = await crypto.subtle.importKey('raw', te.encode(secret.normalize('NFC')) as BufferSource, 'PBKDF2', false, ['deriveKey'])
+  const base = await crypto.subtle.importKey('raw', te.encode(secret) as BufferSource, 'PBKDF2', false, ['deriveKey'])
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt: salt as BufferSource, iterations, hash },
     base,
@@ -77,31 +76,43 @@ export async function generateMasterKey(): Promise<CryptoKey> {
   return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
 }
 
-/** Master-Key mit einem Geheimnis (Passphrase/Recovery-Key) umwickeln. */
+/** Master-Key mit einem Geheimnis (Passphrase/Recovery-Key) umwickeln.
+ *  Neue Wraps verwenden die NFC-normalisierte Passphrase. */
 export async function wrapMaster(master: CryptoKey, secret: string): Promise<Wrapped> {
   const salt = randomSalt()
-  const kek = await deriveKEK(secret, salt, PBKDF2_ITERATIONS, 'SHA-256')
+  const kek = await deriveKEK(secret.normalize('NFC'), salt, PBKDF2_ITERATIONS, 'SHA-256')
   const raw = await crypto.subtle.exportKey('raw', master)
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv as BufferSource }, kek, raw)
   return { v: 2, kdf: 'PBKDF2', hash: 'SHA-256', iter: PBKDF2_ITERATIONS, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) }
 }
 
-/** Master-Key mit einem Geheimnis auswickeln. Wirft bei falschem Geheimnis. */
+/** Master-Key auswickeln. Versucht NFC-normalisiert und (für ältere Wraps ohne
+ *  Normalisierung) die rohe Passphrase. Wirft nur, wenn beides scheitert. */
 export async function unwrapMaster(wrapped: Wrapped, secret: string): Promise<CryptoKey> {
-  // Parameter mit Defaults fürs Altformat (ohne gespeicherte Parameter) + Clamp gegen Manipulation.
   const iter = wrapped.iter ?? PBKDF2_ITERATIONS
   const hash = wrapped.hash ?? 'SHA-256'
   if (!Number.isFinite(iter) || iter < MIN_ITERATIONS || iter > MAX_ITERATIONS) {
     throw new Error('Ungültige Schlüsselparameter')
   }
-  const kek = await deriveKEK(secret, fromB64(wrapped.salt), iter, hash)
-  const raw = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: fromB64(wrapped.iv) as BufferSource },
-    kek,
-    fromB64(wrapped.ct) as BufferSource,
-  )
-  return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt'])
+  const salt = fromB64(wrapped.salt)
+  const ivBuf = fromB64(wrapped.iv) as BufferSource
+  const ctBuf = fromB64(wrapped.ct) as BufferSource
+
+  async function attempt(sec: string): Promise<CryptoKey> {
+    const kek = await deriveKEK(sec, salt, iter, hash)
+    const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBuf }, kek, ctBuf)
+    return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt'])
+  }
+
+  const normalized = secret.normalize('NFC')
+  try {
+    return await attempt(normalized)
+  } catch {
+    // Fallback: Wrap wurde vor Einführung der Normalisierung erstellt.
+    if (secret === normalized) throw new Error('Entschlüsselung fehlgeschlagen')
+    return await attempt(secret)
+  }
 }
 
 // ---- Feld-Verschlüsselung mit dem Master-Key ----
