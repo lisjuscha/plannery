@@ -9,6 +9,8 @@ import { Page } from '@/components/ui/Page'
 import { useT, useLang } from '@/i18n'
 import { formatLong, todayKey } from '@/lib/date'
 import { JOURNAL_PROMPTS } from '@/content/journalPrompts'
+import { BIBLE_PROMPTS } from '@/content/biblePrompts'
+import { useDiaryPromptMode, setDiaryPromptMode } from '@/app/contentPrefs'
 import { MOODS, moodOf, type DiaryEntry, type MoodKey } from './types'
 
 export function Diary() {
@@ -118,12 +120,13 @@ function DiaryForm({
 }) {
   const t = useT()
   const lang = useLang()
-  const prompts = JOURNAL_PROMPTS[lang]
+  const promptMode = useDiaryPromptMode()
+  const prompts = (promptMode === 'bible' ? BIBLE_PROMPTS : JOURNAL_PROMPTS)[lang]
   const [date, setDate] = useState(entry?.date ?? todayKey())
   const [mood, setMood] = useState<MoodKey | undefined>(entry?.mood)
   const [title, setTitle] = useState(entry?.title ?? '')
   const [text, setText] = useState(entry?.text ?? '')
-  const [prompt, setPrompt] = useState(() => Math.floor(Math.random() * prompts.length))
+  const [prompt, setPrompt] = useState(() => Math.floor(Math.random() * 997))
   const currentPrompt = prompts[prompt % prompts.length]
 
   function submit(e: React.FormEvent) {
@@ -166,12 +169,28 @@ function DiaryForm({
         <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <div className="rounded-xl border border-line bg-surface p-3">
+        <div className="mb-2 inline-flex rounded-full border border-line bg-card p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setDiaryPromptMode('journal')}
+            className={`rounded-full px-3 py-1 transition-colors ${promptMode === 'journal' ? 'bg-accent text-white' : 'text-muted'}`}
+          >
+            {t('Journal-Impuls', 'Journal prompt')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setDiaryPromptMode('bible')}
+            className={`rounded-full px-3 py-1 transition-colors ${promptMode === 'bible' ? 'bg-accent text-white' : 'text-muted'}`}
+          >
+            {t('Bibel-Impuls', 'Bible prompt')}
+          </button>
+        </div>
         <div className="flex items-start gap-2">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <p className="flex-1 text-sm italic text-muted">{currentPrompt}</p>
           <button
             type="button"
-            onClick={() => setPrompt((p) => (p + 1) % prompts.length)}
+            onClick={() => setPrompt((p) => p + 1)}
             className="shrink-0 text-muted hover:text-ink"
             aria-label={t('Anderer Impuls', 'Another prompt')}
           >

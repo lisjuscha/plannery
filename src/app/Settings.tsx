@@ -10,6 +10,7 @@ import { TOGGLEABLE_MODULES } from './navItems'
 import { isEnabled, setModule, useModulePrefs } from './modulePrefs'
 import { useCrypto } from '@/crypto/CryptoProvider'
 import { useT, useLangMode, setLangMode, type LangMode } from '@/i18n'
+import { useAffirmationSource, setAffirmationSource, type AffirmationSource } from './contentPrefs'
 import { cn } from '@/lib/cn'
 
 export function Settings() {
@@ -72,6 +73,7 @@ export function Settings() {
       <div className="space-y-4">
         <ProfileCard />
         <AppearanceCard />
+        <ContentCard />
         <div className="card p-6">
           <h2 className="text-lg">{t('Module', 'Modules')}</h2>
           <p className="mt-1 text-sm text-muted">
@@ -272,6 +274,35 @@ function DangerCard() {
         </div>
       )}
       {msg && <p className="mt-2 text-sm text-red-500">{msg}</p>}
+    </div>
+  )
+}
+
+function ContentCard() {
+  const t = useT()
+  const source = useAffirmationSource()
+  const options: [AffirmationSource, string][] = [
+    ['gentle', t('Affirmationen', 'Affirmations')],
+    ['bible', t('Bibelverse', 'Bible verses')],
+  ]
+  return (
+    <div className="card p-6">
+      <h2 className="text-lg">{t('Inhalte', 'Content')}</h2>
+      <p className="mt-1 text-sm text-muted">
+        {t('Was dich auf der Startseite begrüßt.', 'What greets you on the home screen.')}
+      </p>
+      <p className="mb-2 mt-3 text-sm text-muted">{t('Tägliche Worte', 'Daily words')}</p>
+      <div className="inline-flex rounded-full border border-line bg-surface p-1">
+        {options.map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setAffirmationSource(id)}
+            className={cn('rounded-full px-4 py-1.5 text-sm transition-colors', source === id ? 'bg-accent text-white' : 'text-muted')}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
