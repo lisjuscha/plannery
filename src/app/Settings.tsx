@@ -65,14 +65,14 @@ export function Settings() {
                     aria-label={`${m.label} ${on ? 'ausschalten' : 'einschalten'}`}
                     onClick={() => setModule(m.key, !on)}
                     className={cn(
-                      'relative h-6 w-11 rounded-full transition-colors',
+                      'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-0 p-0 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/50',
                       on ? 'bg-accent' : 'bg-line',
                     )}
                   >
                     <span
                       className={cn(
-                        'absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform',
-                        on ? 'translate-x-[1.375rem]' : 'translate-x-0.5',
+                        'inline-block h-5 w-5 rounded-full bg-white shadow-soft transition-transform',
+                        on ? 'translate-x-[1.375rem]' : 'translate-x-[0.125rem]',
                       )}
                     />
                   </button>

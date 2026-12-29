@@ -2,7 +2,10 @@ import { createHashRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { Layout } from './Layout'
 import { Settings } from './Settings'
 import { Today } from '@/modules/planner/Today'
-import { ClosetHome } from '@/modules/closet/ClosetHome'
+import { ClosetLayout } from '@/modules/closet/ClosetLayout'
+import { Teile } from '@/modules/closet/Teile'
+import { Outfits } from '@/modules/closet/Outfits'
+import { Kalender } from '@/modules/closet/Kalender'
 import { WellnessLayout } from '@/modules/wellness/WellnessLayout'
 import { Ernaehrung } from '@/modules/wellness/Ernaehrung'
 import { Zutaten } from '@/modules/wellness/Zutaten'
@@ -29,7 +32,15 @@ const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { index: true, element: <Today /> },
-      { path: 'closet', element: <ClosetHome /> },
+      {
+        path: 'closet',
+        element: <ClosetLayout />,
+        children: [
+          { index: true, element: <Teile /> },
+          { path: 'outfits', element: <Outfits /> },
+          { path: 'kalender', element: <Kalender /> },
+        ],
+      },
       {
         path: 'wellness',
         element: <WellnessLayout />,
