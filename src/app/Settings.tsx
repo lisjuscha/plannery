@@ -78,8 +78,8 @@ export function Settings() {
           <h2 className="text-lg">{t('Module', 'Modules')}</h2>
           <p className="mt-1 text-sm text-muted">
             {t(
-              'Blende Bereiche aus, die du nicht nutzt — sie verschwinden aus Navigation und Startseite.',
-              'Hide areas you don’t use — they disappear from the navigation and home screen.',
+              'Blende Bereiche aus, die du nicht nutzt. Sie verschwinden aus Navigation und Startseite.',
+              'Hide areas you don’t use. They disappear from the navigation and home screen.',
             )}
           </p>
           <ul className="mt-4 divide-y divide-line">
@@ -121,8 +121,8 @@ export function Settings() {
           </h2>
           <p className="mt-1 text-sm text-muted">
             {t(
-              'Deine Inhalte sind Ende-zu-Ende verschlüsselt — nur mit deiner Passphrase lesbar, auch für Google nicht. „Sperren" verlangt die Passphrase beim nächsten Öffnen neu.',
-              'Your content is end-to-end encrypted — readable only with your passphrase, not even by Google. “Lock” requires the passphrase again next time you open the app.',
+              'Deine Inhalte sind Ende-zu-Ende verschlüsselt, nur mit deiner Passphrase lesbar, auch für Google nicht. „Sperren" verlangt die Passphrase beim nächsten Öffnen neu.',
+              'Your content is end-to-end encrypted, readable only with your passphrase, not even by Google. “Lock” requires the passphrase again next time you open the app.',
             )}
           </p>
           <button className="btn-ghost mt-3" onClick={() => lock()}>

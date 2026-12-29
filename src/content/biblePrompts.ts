@@ -1,7 +1,7 @@
 /** Reflective Bible-study / devotional prompts for the Diary (original wording, not quotations). */
 export const BIBLE_PROMPTS: Record<'de' | 'en', string[]> = {
   de: [
-    'Welcher Vers spricht dich heute an – und warum?',
+    'Welcher Vers spricht dich heute an, und warum?',
     'Wo hast du heute Gottes Wirken in deinem Alltag gesehen?',
     'Wofür möchtest du heute danken?',
     'Was möchtest du heute im Gebet abgeben?',
@@ -10,7 +10,7 @@ export const BIBLE_PROMPTS: Record<'de' | 'en', string[]> = {
     'Wo brauchst du gerade Gottes Führung?',
     'Welche Verheißung möchtest du dir heute zusagen lassen?',
     'Was lehrt dich diese Zeit über Geduld oder Vertrauen?',
-    'Wofür möchtest du um Vergebung bitten – dir selbst oder anderen gegenüber?',
+    'Wofür möchtest du um Vergebung bitten, dir selbst oder anderen gegenüber?',
     'Welches Wort oder welcher Name Gottes tut dir heute gut?',
     'Wie möchtest du heute bewusst in Gottes Nähe bleiben?',
     'Wo hast du Frieden gespürt, der größer war als die Umstände?',
@@ -19,7 +19,7 @@ export const BIBLE_PROMPTS: Record<'de' | 'en', string[]> = {
     'Was möchtest du heute ganz bewusst in Gottes Hände legen?',
   ],
   en: [
-    'Which verse speaks to you today — and why?',
+    'Which verse speaks to you today, and why?',
     'Where did you see God at work in your day?',
     'What do you want to give thanks for today?',
     'What would you like to hand over in prayer today?',
@@ -28,7 +28,7 @@ export const BIBLE_PROMPTS: Record<'de' | 'en', string[]> = {
     'Where do you need God’s guidance right now?',
     'Which promise would you like to hold on to today?',
     'What is this season teaching you about patience or trust?',
-    'What would you like to ask forgiveness for — of yourself or others?',
+    'What would you like to ask forgiveness for, of yourself or others?',
     'Which word or name of God comforts you today?',
     'How do you want to stay close to God today?',
     'Where did you feel a peace greater than your circumstances?',

@@ -39,7 +39,7 @@ const ALWAYS_PLAIN = new Set(['id', 'createdAt', 'updatedAt'])
 /** Verschlüsselt alle Nicht-Struktur-Felder eines zu schreibenden Objekts. */
 export async function encryptDoc(collection: string, data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const master = getMaster()
-  if (!master) throw new Error('Verschlüsselung gesperrt — bitte entsperren')
+  if (!master) throw new Error('Verschlüsselung gesperrt, bitte entsperren')
   const plain = new Set(PLAINTEXT[collection] ?? [])
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(data)) {

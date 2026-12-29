@@ -186,7 +186,7 @@ function DepositForm({ onSave, onCancel }: { onSave: (amount: number) => void; o
       className="space-y-3"
     >
       <label className="block text-sm">
-        <span className="text-muted">{t('Betrag (€) — negativ für Abbuchung', 'Amount (€) — negative to withdraw')}</span>
+        <span className="text-muted">{t('Betrag (€), negativ für Abbuchung', 'Amount (€), negative to withdraw')}</span>
         <input type="number" step="0.01" className="input mt-1" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
       </label>
       <div className="flex justify-end gap-2 pt-1">

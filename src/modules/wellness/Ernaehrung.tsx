@@ -253,7 +253,7 @@ function GoalsForm({
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <p className="text-xs text-muted">{t('Gerätelokal gespeichert — Cloud-Sync der Ziele kommt später.', 'Stored on this device — cloud sync for goals comes later.')}</p>
+      <p className="text-xs text-muted">{t('Gerätelokal gespeichert. Cloud-Sync der Ziele kommt später.', 'Stored on this device. Cloud sync for goals comes later.')}</p>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm">
           <span className="text-muted">kcal</span>

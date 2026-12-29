@@ -311,8 +311,8 @@ function AuthScreen() {
             )}
             <p className="pt-1 text-muted">
               {t(
-                'Ein Passwort für alles. Es verschlüsselt deine Daten Ende-zu-Ende — nur du kannst sie lesen.',
-                'One password for everything. It encrypts your data end-to-end — only you can read it.',
+                'Ein Passwort für alles. Es verschlüsselt deine Daten Ende-zu-Ende, nur du kannst sie lesen.',
+                'One password for everything. It encrypts your data end-to-end, only you can read it.',
               )}
             </p>
           </div>
@@ -409,7 +409,7 @@ function FirebaseSetupScreen() {
   return (
     <Shell>
       <p className="font-script text-4xl text-accent">Plannery</p>
-      <h1 className="mt-1 text-xl">{t('Fast fertig — Firebase verbinden', 'Almost done — connect Firebase')}</h1>
+      <h1 className="mt-1 text-xl">{t('Fast fertig: Firebase verbinden', 'Almost done: connect Firebase')}</h1>
       <p className="mt-3 text-sm text-muted">
         {t('Die App läuft, aber es fehlt die Firebase-Konfiguration (Werte in ', 'The app runs, but the Firebase configuration is missing (values in ')}
         <span className="font-medium">.env</span>

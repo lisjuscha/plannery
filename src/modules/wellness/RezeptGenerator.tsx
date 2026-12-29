@@ -81,7 +81,7 @@ export function RezeptGenerator({
           <div className="card p-6 text-center text-sm text-muted">
             {ingredients.length === 0
               ? t('Lege zuerst Zutaten an (Tab „Zutaten").', 'Add ingredients first (the "Ingredients" tab).')
-              : t('Keine passenden Zutaten für diese Auswahl — Filter lockern oder neu würfeln.', 'No matching ingredients for this selection — loosen the filter or re-roll.')}
+              : t('Keine passenden Zutaten für diese Auswahl. Filter lockern oder neu würfeln.', 'No matching ingredients for this selection. Loosen the filter or re-roll.')}
           </div>
         ) : (
           <div className="card p-5">

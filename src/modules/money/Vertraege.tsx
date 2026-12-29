@@ -41,7 +41,7 @@ export function Vertraege() {
         <EmptyState
           icon={<FileText className="h-8 w-8" />}
           title={t('Noch keine Verträge', 'No contracts yet')}
-          hint={t('Erfasse Abos & Verträge mit Kündigungsfrist — du wirst rechtzeitig erinnert.', 'Add subscriptions & contracts with notice periods — you’ll be reminded in time.')}
+          hint={t('Erfasse Abos & Verträge mit Kündigungsfrist. Du wirst rechtzeitig erinnert.', 'Add subscriptions & contracts with notice periods. You’ll be reminded in time.')}
         />
       )}
 
@@ -87,7 +87,7 @@ export function Vertraege() {
                   <span>
                     {passed
                       ? t(`Kündigungsfrist war am ${dl.date}`, `Notice deadline was on ${dl.date}`)
-                      : t(`Kündbar bis ${dl.date} — noch ${dl.daysLeft} Tage`, `Cancellable until ${dl.date} — ${dl.daysLeft} days left`)}
+                      : t(`Kündbar bis ${dl.date}, noch ${dl.daysLeft} Tage`, `Cancellable until ${dl.date}, ${dl.daysLeft} days left`)}
                   </span>
                 </div>
               )}

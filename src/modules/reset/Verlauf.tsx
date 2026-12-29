@@ -46,7 +46,7 @@ export function Verlauf() {
       </div>
 
       {!loading && items.length === 0 && (
-        <EmptyState icon={<Wind className="h-8 w-8" />} title={t('Noch keine Session', 'No sessions yet')} hint={t('Starte eine Atemübung — sie erscheint hier und zählt für deinen Streak.', 'Start a breathing exercise — it will appear here and count toward your streak.')} />
+        <EmptyState icon={<Wind className="h-8 w-8" />} title={t('Noch keine Session', 'No sessions yet')} hint={t('Starte eine Atemübung. Sie erscheint hier und zählt für deinen Streak.', 'Start a breathing exercise. It appears here and counts toward your streak.')} />
       )}
 
       {items.length > 0 && (

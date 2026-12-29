@@ -56,7 +56,7 @@ export function Teile() {
         <EmptyState
           icon={<Shirt className="h-8 w-8" />}
           title={t('Noch keine Teile', 'No items yet')}
-          hint={t('Füge Kleidungsstücke mit Foto hinzu — daraus baust du später Outfits.', 'Add clothing items with photos — you’ll build outfits from them later.')}
+          hint={t('Füge Kleidungsstücke mit Foto hinzu. Daraus baust du später Outfits.', 'Add clothing items with photos. You’ll build outfits from them later.')}
         />
       )}
 
@@ -195,7 +195,7 @@ function ItemForm({
         <label className="block text-sm">
           <span className="text-muted">{t('Saison', 'Season')}</span>
           <select className="input mt-1" value={season} onChange={(e) => setSeason(e.target.value as Season | '')}>
-            <option value="">—</option>
+            <option value="">{t('egal', 'Any')}</option>
             {SEASONS.map((s) => (
               <option key={s} value={s}>{t(s, SEASON_EN[s])}</option>
             ))}

@@ -120,15 +120,15 @@ export function Tracker() {
   return (
     <Page
       title={t('Tracker', 'Tracker')}
-      subtitle={t('Dein Jahr in Pixeln — pro Tracker ein Wert am Tag.', 'Your year in pixels — one value per day, per tracker.')}
+      subtitle={t('Dein Jahr in Pixeln, ein Wert pro Tag und Tracker.', 'Your year in pixels, one value per day and tracker.')}
     >
       {trackers.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
           <p className="font-script text-3xl text-accent">{t('Noch leer', 'Still empty')}</p>
           <p className="max-w-xs text-sm text-muted">
             {t(
-              'Leg deinen ersten Tracker an — z. B. „rate my day", Stimmung oder skincare.',
-              'Create your first tracker — e.g. “rate my day”, mood or skincare.',
+              'Leg deinen ersten Tracker an, z. B. „rate my day", Stimmung oder skincare.',
+              'Create your first tracker, e.g. “rate my day”, mood or skincare.',
             )}
           </p>
           <button className="btn-primary" onClick={() => setAdding(true)}>

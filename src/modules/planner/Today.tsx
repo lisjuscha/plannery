@@ -48,7 +48,7 @@ export function Today() {
       <div className="card mt-5 flex items-center gap-3 p-5">
         <div className="flex-1">
           <p className="font-serif text-lg italic">{current.text}</p>
-          {current.ref && <p className="mt-1 text-xs text-muted">— {current.ref}</p>}
+          {current.ref && <p className="mt-1 text-xs text-muted">{current.ref}</p>}
         </div>
         <button
           onClick={() => setAff((a) => a + 1)}
@@ -58,8 +58,6 @@ export function Today() {
           <RefreshCw className="h-4 w-4" />
         </button>
       </div>
-
-      {/* Module cards — atelier style */}
 
       <Habits />
       <Tasks />

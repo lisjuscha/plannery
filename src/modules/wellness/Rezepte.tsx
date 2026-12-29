@@ -246,7 +246,7 @@ function RecipeForm({
         />
       </label>
       <label className="block text-sm">
-        <span className="text-muted">{t('Zutaten — eine pro Zeile', 'Ingredients — one per line')}</span>
+        <span className="text-muted">{t('Zutaten, eine pro Zeile', 'Ingredients, one per line')}</span>
         <textarea
           className="input mt-1 min-h-24"
           value={ingredients}

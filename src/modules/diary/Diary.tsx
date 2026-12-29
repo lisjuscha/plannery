@@ -40,7 +40,7 @@ export function Diary() {
         <EmptyState
           icon={<BookHeart className="h-8 w-8" />}
           title={t('Noch kein Eintrag', 'No entry yet')}
-          hint={t('Halte fest, wie dein Tag war — mit Stimmung und Gedanken.', 'Capture how your day was — with mood and thoughts.')}
+          hint={t('Halte fest, wie dein Tag war, mit Stimmung und Gedanken.', 'Capture how your day was, with mood and thoughts.')}
         />
       )}
 

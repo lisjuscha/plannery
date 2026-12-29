@@ -39,7 +39,7 @@ export function Workouts() {
         <EmptyState
           icon={<Dumbbell className="h-8 w-8" />}
           title={t('Noch keine Workouts', 'No workouts yet')}
-          hint={t('Plane dein Training — Kraft, Cardio, Yoga und mehr.', 'Plan your training — strength, cardio, yoga and more.')}
+          hint={t('Plane dein Training: Kraft, Cardio, Yoga und mehr.', 'Plan your training: strength, cardio, yoga and more.')}
         />
       )}
 
@@ -149,7 +149,7 @@ function WorkoutForm({
         <label className="block text-sm">
           <span className="text-muted">{t('Art', 'Type')}</span>
           <select className="input mt-1" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">—</option>
+            <option value="">{t('egal', 'Any')}</option>
             {TYPES.map((ty) => (
               <option key={ty} value={ty}>
                 {t(ty, WORKOUT_TYPE_EN[ty] ?? ty)}

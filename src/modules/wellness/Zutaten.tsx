@@ -47,7 +47,7 @@ export function Zutaten() {
         <EmptyState
           icon={<Carrot className="h-8 w-8" />}
           title={t('Noch keine Zutaten', 'No ingredients yet')}
-          hint={t('Lade einen Grundstock gängiger Zutaten – Basis für Mahlzeiten und Rezeptvorschläge.', 'Load a base stock of common ingredients — the basis for meals and recipe suggestions.')}
+          hint={t('Lade einen Grundstock gängiger Zutaten, Basis für Mahlzeiten und Rezeptvorschläge.', 'Load a base stock of common ingredients, the basis for meals and recipe suggestions.')}
         />
       )}
       {!loading && items.length === 0 && (

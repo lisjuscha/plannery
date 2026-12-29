@@ -73,8 +73,8 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
     id: 'calm',
     name: 'Ruhig (4·6)',
     name_en: 'Calm (4·6)',
-    description: 'Längeres Ausatmen beruhigt — ideal zum Runterkommen.',
-    description_en: 'A longer exhale calms you down — ideal for winding down.',
+    description: 'Längeres Ausatmen beruhigt, ideal zum Runterkommen.',
+    description_en: 'A longer exhale calms you down, ideal for winding down.',
     cycle: [
       { type: 'in', seconds: 4 },
       { type: 'out', seconds: 6 },
@@ -84,8 +84,8 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
     id: 'box',
     name: 'Box (4·4·4·4)',
     name_en: 'Box (4·4·4·4)',
-    description: 'Gleichmäßig — Fokus und Balance.',
-    description_en: 'Even and steady — focus and balance.',
+    description: 'Gleichmäßig, für Fokus und Balance.',
+    description_en: 'Even and steady, for focus and balance.',
     cycle: [
       { type: 'in', seconds: 4 },
       { type: 'hold', seconds: 4 },
