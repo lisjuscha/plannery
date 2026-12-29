@@ -3,7 +3,7 @@ import { Download, Upload, Lock, Trash2 } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
 import { useDisplayName } from './profile'
-import { useTheme, PALETTES, type Mode } from './theme'
+import { useTheme, PALETTES, SCRIPT_FONTS, type Mode } from './theme'
 import { exportBackup, parseBackup, applyBackup, type ParsedBackup } from '@/data/backup'
 import { deleteAccount } from '@/data/account'
 import { TOGGLEABLE_MODULES } from './navItems'
@@ -309,7 +309,7 @@ function ContentCard() {
 
 function AppearanceCard() {
   const t = useT()
-  const { mode, palette, setMode, setPalette } = useTheme()
+  const { mode, palette, scriptFont, setMode, setPalette, setScriptFont } = useTheme()
   const langMode = useLangMode()
   const modes: [Mode, string][] = [
     ['system', t('System', 'System')],
@@ -369,6 +369,25 @@ function AppearanceCard() {
           >
             <span className="h-4 w-4 rounded-full" style={{ background: p.swatch }} />
             {t(p.name, p.nameEn)}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-2 mt-4 text-sm text-muted">{t('Deko-Schrift', 'Decorative font')}</p>
+      <div className="flex flex-wrap gap-2">
+        {SCRIPT_FONTS.map((f) => (
+          <button
+            key={f.id}
+            onClick={() => setScriptFont(f.id)}
+            className={cn(
+              'rounded-xl border px-4 py-1.5 text-2xl leading-none transition-colors',
+              scriptFont === f.id ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft/50',
+            )}
+            style={{ fontFamily: f.family }}
+            aria-pressed={scriptFont === f.id}
+            aria-label={f.name}
+          >
+            {f.name}
           </button>
         ))}
       </div>

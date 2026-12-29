@@ -9,6 +9,22 @@ export interface Palette {
   swatch: string
 }
 
+/** Selectable decorative (script) fonts for the atelier headings/taglines. */
+export interface ScriptFont {
+  id: string
+  name: string
+  family: string
+}
+export const SCRIPT_FONTS: ScriptFont[] = [
+  { id: 'pinyon', name: 'Pinyon', family: '"Pinyon Script", cursive' },
+  { id: 'dancing', name: 'Dancing', family: '"Dancing Script", cursive' },
+  { id: 'greatvibes', name: 'Great Vibes', family: '"Great Vibes", cursive' },
+  { id: 'parisienne', name: 'Parisienne', family: '"Parisienne", cursive' },
+]
+function fontFamily(id: string): string {
+  return (SCRIPT_FONTS.find((f) => f.id === id) ?? SCRIPT_FONTS[0]).family
+}
+
 /** Selectable colour palettes (token values live in styles/theme.css). */
 export const PALETTES: Palette[] = [
   { id: 'sandsky', name: 'Sand & Himmel', nameEn: 'Sand & Sky', swatch: '#648EC0' },
@@ -20,6 +36,7 @@ export const PALETTES: Palette[] = [
 
 const MODE_KEY = 'plannery:mode'
 const PALETTE_KEY = 'plannery:palette'
+const FONT_KEY = 'plannery:scriptFont'
 
 function systemDark(): boolean {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
@@ -33,6 +50,7 @@ let mode: Mode = ((): Mode => {
   return v === 'light' || v === 'dark' || v === 'system' ? v : 'system'
 })()
 let palette = window.localStorage.getItem(PALETTE_KEY) || 'sandsky'
+let scriptFont = window.localStorage.getItem(FONT_KEY) || 'pinyon'
 
 let listeners: Array<() => void> = []
 const emit = () => listeners.forEach((l) => l())
@@ -41,6 +59,7 @@ function apply() {
   const root = document.documentElement
   root.classList.toggle('dark', effectiveDark(mode))
   root.setAttribute('data-palette', palette)
+  root.style.setProperty('--font-script', fontFamily(scriptFont))
   // theme-color (Statusleiste) an die aktuelle Hintergrundfarbe der Palette anpassen.
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) {
@@ -71,6 +90,12 @@ export function setPalette(p: string) {
   apply()
   emit()
 }
+export function setScriptFont(f: string) {
+  scriptFont = f
+  window.localStorage.setItem(FONT_KEY, f)
+  apply()
+  emit()
+}
 
 export function useTheme() {
   const [, force] = useReducer((x) => x + 1, 0)
@@ -80,5 +105,5 @@ export function useTheme() {
       listeners = listeners.filter((l) => l !== force)
     }
   }, [])
-  return { mode, palette, isDark: effectiveDark(mode), setMode, setPalette }
+  return { mode, palette, scriptFont, isDark: effectiveDark(mode), setMode, setPalette, setScriptFont }
 }

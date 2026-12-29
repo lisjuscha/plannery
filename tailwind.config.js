@@ -19,7 +19,7 @@ export default {
       fontFamily: {
         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        script: ['"Pinyon Script"', 'cursive'],
+        script: ['var(--font-script)', '"Pinyon Script"', 'cursive'],
       },
       borderRadius: { xl2: '1.25rem' },
       boxShadow: {
