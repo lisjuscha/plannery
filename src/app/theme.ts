@@ -28,10 +28,10 @@ function fontFamily(id: string): string {
 /** Selectable colour palettes (token values live in styles/theme.css). */
 export const PALETTES: Palette[] = [
   { id: 'sandsky', name: 'Sand & Himmel', nameEn: 'Sand & Sky', swatch: '#648EC0' },
-  { id: 'cerulean', name: 'Cerulean', nameEn: 'Cerulean', swatch: '#5E82AE' },
+  { id: 'cerulean', name: 'Cerulean', nameEn: 'Cerulean', swatch: '#6E8CB2' },
   { id: 'rosecafe', name: 'Rosé Café', nameEn: 'Rosé Café', swatch: '#B46C72' },
   { id: 'blueberry', name: 'Blaubeere', nameEn: 'Blueberry', swatch: '#5C6B8A' },
-  { id: 'orchard', name: 'Orchard', nameEn: 'Orchard', swatch: '#6F7A5A' },
+  { id: 'orchard', name: 'Terracotta', nameEn: 'Terracotta', swatch: '#9E4B46' },
 ]
 
 const MODE_KEY = 'plannery:mode'
