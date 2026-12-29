@@ -76,3 +76,14 @@ export const DEFAULT_GOALS: NutritionGoals = {
   fat: 70,
   waterMl: 2000,
 }
+
+export type MealSlot = 'Frühstück' | 'Mittag' | 'Abend' | 'Snack'
+export const MEAL_SLOTS: MealSlot[] = ['Frühstück', 'Mittag', 'Abend', 'Snack']
+
+/** Ein geplanter Eintrag im Wochen-Essensplan. */
+export interface MealPlanEntry extends BaseDoc {
+  date: string // YYYY-MM-DD
+  slot: MealSlot
+  title: string
+  recipeId?: string
+}

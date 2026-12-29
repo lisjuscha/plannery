@@ -16,6 +16,7 @@ export const COLLECTIONS = [
   'meals',
   'water',
   'ingredients',
+  'mealPlan',
   'resetSessions',
   'contracts',
   'positions',

@@ -8,6 +8,7 @@ import { Outfits } from '@/modules/closet/Outfits'
 import { Kalender } from '@/modules/closet/Kalender'
 import { WellnessLayout } from '@/modules/wellness/WellnessLayout'
 import { Ernaehrung } from '@/modules/wellness/Ernaehrung'
+import { Wochenplan } from '@/modules/wellness/Wochenplan'
 import { Zutaten } from '@/modules/wellness/Zutaten'
 import { Rezepte } from '@/modules/wellness/Rezepte'
 import { Workouts } from '@/modules/wellness/Workouts'
@@ -47,6 +48,7 @@ const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="/wellness/ernaehrung" replace /> },
           { path: 'ernaehrung', element: <Ernaehrung /> },
+          { path: 'wochenplan', element: <Wochenplan /> },
           { path: 'zutaten', element: <Zutaten /> },
           { path: 'rezepte', element: <Rezepte /> },
           { path: 'workouts', element: <Workouts /> },

@@ -40,3 +40,16 @@ export function monthKey(d = new Date()): string {
 export function eur(n: number): string {
   return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(n)
 }
+
+/** Montag (ISO-Wochenstart) des Tages, als YYYY-MM-DD. */
+export function mondayOf(key: string): string {
+  const d = parseKey(key)
+  const mondayIdx = (d.getDay() + 6) % 7
+  d.setDate(d.getDate() - mondayIdx)
+  return todayKey(d)
+}
+
+const WD_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+export function weekdayShort(key: string): string {
+  return WD_SHORT[(parseKey(key).getDay() + 6) % 7]
+}
