@@ -3,10 +3,12 @@ import { orderBy } from 'firebase/firestore'
 import { Pencil, Trash2, Heart, Sparkles } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/i18n'
 import { todayKey, mondayOf, addDays, weekdayShort } from '@/lib/date'
 import { type Habit, type HabitLog, habitIcon, HABIT_ICON_KEYS, SEED_HABITS } from './habits'
 
 export function Habits() {
+  const t = useT()
   const habitsRepo = useRepo<Habit>('habits', [orderBy('order', 'asc')])
   const logRepo = useRepo<HabitLog>('habitLog')
   const today = todayKey()
@@ -39,7 +41,7 @@ export function Habits() {
       if (existing) await logRepo.remove(existing.id)
       else await logRepo.add({ date: today, habitId: h.id })
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Fehler', 'error')
+      toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error')
     }
   }
 
@@ -47,7 +49,7 @@ export function Habits() {
     try {
       for (const h of SEED_HABITS) await habitsRepo.add(h)
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Fehler', 'error')
+      toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error')
     }
   }
 
@@ -60,7 +62,7 @@ export function Habits() {
       <div className="relative flex items-start justify-between">
         <div>
           <p className="font-script text-2xl text-accent">little rituals</p>
-          <h2 className="text-xl">Tägliche Rituale</h2>
+          <h2 className="text-xl">{t('Tägliche Rituale', 'Daily rituals')}</h2>
         </div>
         <div className="flex items-center gap-3">
           {total > 0 && (
@@ -68,7 +70,7 @@ export function Habits() {
               {doneCount} / {total}
             </span>
           )}
-          <button onClick={() => setEditing(true)} className="btn-ghost !px-2" aria-label="Rituale bearbeiten">
+          <button onClick={() => setEditing(true)} className="btn-ghost !px-2" aria-label={t('Rituale bearbeiten', 'Edit rituals')}>
             <Pencil className="h-4 w-4" />
           </button>
         </div>
@@ -76,12 +78,12 @@ export function Habits() {
 
       {total === 0 ? (
         <div className="relative mt-4 flex flex-col items-center gap-3 py-4 text-center">
-          <p className="text-sm text-muted">Noch keine Rituale. Starte mit ein paar Vorschlägen.</p>
+          <p className="text-sm text-muted">{t('Noch keine Rituale. Starte mit ein paar Vorschlägen.', 'No rituals yet. Start with a few suggestions.')}</p>
           <button onClick={seed} className="btn-primary">
-            Starter-Rituale laden
+            {t('Starter-Rituale laden', 'Load starter rituals')}
           </button>
           <button onClick={() => setEditing(true)} className="btn-ghost text-sm">
-            oder eigene anlegen
+            {t('oder eigene anlegen', 'or create your own')}
           </button>
         </div>
       ) : (
@@ -205,11 +207,12 @@ function HabitEditor({
   onSeed: () => Promise<void>
   onClose: () => void
 }) {
+  const t = useT()
   async function add() {
     try {
-      await onAdd({ name: 'Neues Ritual', icon: 'sparkles', order: items.length })
+      await onAdd({ name: t('Neues Ritual', 'New ritual'), icon: 'sparkles', order: items.length })
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Fehler', 'error')
+      toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error')
     }
   }
 
@@ -223,9 +226,9 @@ function HabitEditor({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-xl">Rituale bearbeiten</h3>
+          <h3 className="text-xl">{t('Rituale bearbeiten', 'Edit rituals')}</h3>
           <button onClick={onClose} className="btn-ghost text-sm">
-            Fertig
+            {t('Fertig', 'Done')}
           </button>
         </div>
 
@@ -237,11 +240,11 @@ function HabitEditor({
 
         <div className="mt-4 flex flex-col gap-2">
           <button onClick={add} className="btn-primary">
-            Neues Ritual
+            {t('Neues Ritual', 'New ritual')}
           </button>
           {items.length === 0 && (
             <button onClick={onSeed} className="btn-ghost text-sm">
-              Starter-Rituale laden
+              {t('Starter-Rituale laden', 'Load starter rituals')}
             </button>
           )}
         </div>
@@ -262,18 +265,19 @@ function HabitRow({
   const [name, setName] = useState(habit.name)
   const [picker, setPicker] = useState(false)
   const Icon = habitIcon(habit.icon)
+  const t = useT()
 
   useEffect(() => {
     setName(habit.name)
   }, [habit.name])
 
   function commitName() {
-    const t = name.trim()
-    if (!t) {
+    const v = name.trim()
+    if (!v) {
       setName(habit.name)
       return
     }
-    if (t !== habit.name) onUpdate(habit.id, { name: t }).catch((err) => toast(err instanceof Error ? err.message : 'Fehler', 'error'))
+    if (v !== habit.name) onUpdate(habit.id, { name: v }).catch((err) => toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error'))
   }
 
   return (
@@ -282,7 +286,7 @@ function HabitRow({
         <button
           onClick={() => setPicker((p) => !p)}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft/50 text-accent"
-          aria-label="Icon wählen"
+          aria-label={t('Icon wählen', 'Choose icon')}
         >
           <Icon className="h-5 w-5" strokeWidth={1.75} />
         </button>
@@ -291,12 +295,12 @@ function HabitRow({
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={commitName}
-          placeholder="Name"
+          placeholder={t('Name', 'Name')}
         />
         <button
-          onClick={() => onRemove(habit.id).catch((err) => toast(err instanceof Error ? err.message : 'Fehler', 'error'))}
+          onClick={() => onRemove(habit.id).catch((err) => toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error'))}
           className="shrink-0 text-muted hover:text-red-500"
-          aria-label="Ritual löschen"
+          aria-label={t('Ritual löschen', 'Delete ritual')}
         >
           <Trash2 className="h-4 w-4" />
         </button>
@@ -309,7 +313,7 @@ function HabitRow({
               <button
                 key={k}
                 onClick={() => {
-                  onUpdate(habit.id, { icon: k }).catch((err) => toast(err instanceof Error ? err.message : 'Fehler', 'error'))
+                  onUpdate(habit.id, { icon: k }).catch((err) => toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error'))
                   setPicker(false)
                 }}
                 className={`flex h-9 w-9 items-center justify-center rounded-full border ${

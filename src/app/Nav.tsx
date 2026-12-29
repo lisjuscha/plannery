@@ -2,16 +2,18 @@ import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/cn'
 import { NAV_ITEMS } from './navItems'
 import { isEnabled, useModulePrefs } from './modulePrefs'
+import { useT } from '@/i18n'
 
-/** Mobile: fixierte Bottom-Nav. Desktop (md+): linke Sidebar. */
+/** Mobile: fixed bottom nav. Desktop (md+): left sidebar. */
 export function Nav() {
   const prefs = useModulePrefs()
+  const t = useT()
   const items = NAV_ITEMS.filter((i) => isEnabled(prefs, i.key))
   return (
     <>
-      {/* Bottom-Nav (mobil) – schwebende „Liquid Glass"-Leiste */}
+      {/* Bottom nav (mobile) – floating liquid-glass bar */}
       <nav
-        aria-label="Hauptnavigation"
+        aria-label={t('Hauptnavigation', 'Main navigation')}
         className="fixed inset-x-0 bottom-0 z-30 md:hidden"
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       >
@@ -29,7 +31,7 @@ export function Nav() {
                 }
               >
                 <item.icon className="h-5 w-5" strokeWidth={1.75} />
-                {item.label}
+                {t(item.label, item.labelEn)}
               </NavLink>
             </li>
           ))}
@@ -38,7 +40,7 @@ export function Nav() {
 
       {/* Sidebar (desktop) */}
       <nav
-        aria-label="Hauptnavigation"
+        aria-label={t('Hauptnavigation', 'Main navigation')}
         className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-line bg-surface px-3 py-6 md:flex"
       >
         <div className="px-3">
@@ -59,7 +61,7 @@ export function Nav() {
                 }
               >
                 <item.icon className="h-5 w-5" strokeWidth={1.75} />
-                {item.label}
+                {t(item.label, item.labelEn)}
               </NavLink>
             </li>
           ))}

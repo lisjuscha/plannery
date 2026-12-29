@@ -4,6 +4,8 @@ export const COLLECTIONS = [
   'goals',
   'habits',
   'habitLog',
+  'trackers',
+  'trackerLog',
   'diaryEntries',
   'moneyTx',
   'savingsGoals',

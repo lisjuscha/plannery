@@ -5,10 +5,12 @@ import { useTheme } from './theme'
 import { useAuth } from '@/auth/AuthProvider'
 import { Toaster } from '@/components/ui/toast'
 import { UpdatePrompt } from './UpdatePrompt'
+import { useT } from '@/i18n'
 
 export function Layout() {
   const { isDark, setMode } = useTheme()
   const { user, signOut } = useAuth()
+  const t = useT()
 
   return (
     <div className="min-h-dvh md:pl-56">
@@ -18,15 +20,15 @@ export function Layout() {
           <button
             onClick={() => setMode(isDark ? 'light' : 'dark')}
             className="btn-ghost !px-2"
-            aria-label={isDark ? 'Helles Design' : 'Dunkles Design'}
+            aria-label={isDark ? t('Helles Design', 'Light theme') : t('Dunkles Design', 'Dark theme')}
           >
             {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
-          <Link to="/settings" className="btn-ghost !px-2" aria-label="Einstellungen">
+          <Link to="/settings" className="btn-ghost !px-2" aria-label={t('Einstellungen', 'Settings')}>
             <SettingsIcon className="h-5 w-5" />
           </Link>
           {user && (
-            <button onClick={signOut} className="btn-ghost !px-2" aria-label="Abmelden">
+            <button onClick={signOut} className="btn-ghost !px-2" aria-label={t('Abmelden', 'Sign out')}>
               <LogOut className="h-5 w-5" />
             </button>
           )}

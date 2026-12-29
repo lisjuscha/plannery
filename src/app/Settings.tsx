@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Upload } from 'lucide-react'
+import { Download, Upload, Lock } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
 import { useDisplayName } from './profile'
@@ -8,11 +8,12 @@ import { exportBackup, parseBackup, applyBackup, type ParsedBackup } from '@/dat
 import { TOGGLEABLE_MODULES } from './navItems'
 import { isEnabled, setModule, useModulePrefs } from './modulePrefs'
 import { useCrypto } from '@/crypto/CryptoProvider'
-import { Lock } from 'lucide-react'
+import { useT, useLangMode, setLangMode, type LangMode } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 export function Settings() {
   const { user } = useAuth()
+  const t = useT()
   const prefs = useModulePrefs()
   const { lock } = useCrypto()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -25,9 +26,9 @@ export function Settings() {
     setBusy(true)
     try {
       await exportBackup(user.uid)
-      setMsg('Backup heruntergeladen.')
+      setMsg(t('Backup heruntergeladen.', 'Backup downloaded.'))
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Export fehlgeschlagen')
+      setMsg(e instanceof Error ? e.message : t('Export fehlgeschlagen', 'Export failed'))
     } finally {
       setBusy(false)
     }
@@ -41,7 +42,7 @@ export function Settings() {
     try {
       setPending(parseBackup(await file.text()))
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : 'Datei ungültig')
+      setMsg(err instanceof Error ? err.message : t('Datei ungültig', 'Invalid file'))
     }
   }
 
@@ -49,40 +50,49 @@ export function Settings() {
     if (!pending || !user) return
     setBusy(true)
     try {
-      await exportBackup(user.uid) // Sicherung der aktuellen Daten VOR dem Überschreiben
+      await exportBackup(user.uid) // back up current data BEFORE overwriting
       const n = await applyBackup(user.uid, pending.file)
-      setMsg(`${n} Einträge importiert. Deine vorherigen Daten wurden zuvor als Sicherung heruntergeladen.`)
+      setMsg(
+        t(
+          `${n} Einträge importiert. Deine vorherigen Daten wurden zuvor als Sicherung heruntergeladen.`,
+          `${n} entries imported. Your previous data was downloaded as a backup first.`,
+        ),
+      )
       setPending(null)
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : 'Import fehlgeschlagen')
+      setMsg(err instanceof Error ? err.message : t('Import fehlgeschlagen', 'Import failed'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <Page title="Einstellungen" subtitle={user?.email ?? undefined}>
+    <Page title={t('Einstellungen', 'Settings')} subtitle={user?.email ?? undefined}>
       <div className="space-y-4">
         <ProfileCard />
         <AppearanceCard />
         <div className="card p-6">
-          <h2 className="text-lg">Module</h2>
+          <h2 className="text-lg">{t('Module', 'Modules')}</h2>
           <p className="mt-1 text-sm text-muted">
-            Blende Bereiche aus, die du nicht nutzt — sie verschwinden aus Navigation und Startseite.
+            {t(
+              'Blende Bereiche aus, die du nicht nutzt — sie verschwinden aus Navigation und Startseite.',
+              'Hide areas you don’t use — they disappear from the navigation and home screen.',
+            )}
           </p>
           <ul className="mt-4 divide-y divide-line">
             {TOGGLEABLE_MODULES.map((m) => {
               const on = isEnabled(prefs, m.key)
+              const label = t(m.label, m.labelEn)
               return (
                 <li key={m.key} className="flex items-center justify-between py-3">
                   <span className="flex items-center gap-3">
                     <m.icon className="h-5 w-5 text-accent" strokeWidth={1.75} />
-                    {m.label}
+                    {label}
                   </span>
                   <button
                     role="switch"
                     aria-checked={on}
-                    aria-label={`${m.label} ${on ? 'ausschalten' : 'einschalten'}`}
+                    aria-label={`${label} ${on ? t('ausschalten', 'off') : t('einschalten', 'on')}`}
                     onClick={() => setModule(m.key, !on)}
                     className={cn(
                       'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-0 p-0 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/50',
@@ -104,64 +114,75 @@ export function Settings() {
 
         <div className="card p-6">
           <h2 className="flex items-center gap-2 text-lg">
-            <Lock className="h-5 w-5 text-accent" /> Verschlüsselung
+            <Lock className="h-5 w-5 text-accent" /> {t('Verschlüsselung', 'Encryption')}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Deine Inhalte sind Ende-zu-Ende verschlüsselt — nur mit deiner Passphrase lesbar, auch
-            für Google nicht. „Sperren" verlangt die Passphrase beim nächsten Öffnen neu.
+            {t(
+              'Deine Inhalte sind Ende-zu-Ende verschlüsselt — nur mit deiner Passphrase lesbar, auch für Google nicht. „Sperren" verlangt die Passphrase beim nächsten Öffnen neu.',
+              'Your content is end-to-end encrypted — readable only with your passphrase, not even by Google. “Lock” requires the passphrase again next time you open the app.',
+            )}
           </p>
           <button className="btn-ghost mt-3" onClick={() => lock()}>
-            <Lock className="h-4 w-4" /> Dieses Gerät sperren
+            <Lock className="h-4 w-4" /> {t('Dieses Gerät sperren', 'Lock this device')}
           </button>
         </div>
 
         <div className="card space-y-4 p-6">
-        <div>
-          <h2 className="text-lg">Backup</h2>
-          <p className="mt-1 text-sm text-muted">
-            Deine Daten liegen automatisch in der Cloud und kommen nach Login auf jedem Gerät
-            zurück. Die Datei-Sicherung enthält die verschlüsselten Inhalte (nur mit deinem
-            Schlüssel lesbar).
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" onClick={onExport} disabled={busy}>
-            <Download className="h-4 w-4" /> Als Datei exportieren
-          </button>
-          <button className="btn-ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
-            <Upload className="h-4 w-4" /> Aus Datei importieren
-          </button>
-          <input ref={fileRef} type="file" accept="application/json" hidden onChange={onFile} />
-        </div>
-        {pending && (
-          <div className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-sm font-medium">Import bestätigen</p>
+          <div>
+            <h2 className="text-lg">{t('Backup', 'Backup')}</h2>
             <p className="mt-1 text-sm text-muted">
-              {pending.total} Einträge aus der Datei
-              {Object.keys(pending.counts).length > 0 && ` (${Object.entries(pending.counts).map(([k, n]) => `${k}: ${n}`).join(', ')})`}.
-              Gleiche Einträge werden überschrieben. <span className="text-ink">Vorher wird deine aktuelle Sicherung automatisch heruntergeladen.</span>
+              {t(
+                'Deine Daten liegen automatisch in der Cloud und kommen nach Login auf jedem Gerät zurück. Die Datei-Sicherung enthält die verschlüsselten Inhalte (nur mit deinem Schlüssel lesbar).',
+                'Your data lives in the cloud automatically and comes back on any device after sign-in. The file backup contains the encrypted content (readable only with your key).',
+              )}
             </p>
-            <div className="mt-3 flex gap-2">
-              <button className="btn-primary" onClick={confirmImport} disabled={busy}>
-                {busy ? 'Importiere…' : 'Importieren'}
-              </button>
-              <button className="btn-ghost" onClick={() => setPending(null)} disabled={busy}>
-                Abbrechen
-              </button>
-            </div>
           </div>
-        )}
-        {msg && <p className="text-sm text-accent">{msg}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-primary" onClick={onExport} disabled={busy}>
+              <Download className="h-4 w-4" /> {t('Als Datei exportieren', 'Export as file')}
+            </button>
+            <button className="btn-ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
+              <Upload className="h-4 w-4" /> {t('Aus Datei importieren', 'Import from file')}
+            </button>
+            <input ref={fileRef} type="file" accept="application/json" hidden onChange={onFile} />
+          </div>
+          {pending && (
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <p className="text-sm font-medium">{t('Import bestätigen', 'Confirm import')}</p>
+              <p className="mt-1 text-sm text-muted">
+                {t(`${pending.total} Einträge aus der Datei`, `${pending.total} entries from the file`)}
+                {Object.keys(pending.counts).length > 0 &&
+                  ` (${Object.entries(pending.counts).map(([k, n]) => `${k}: ${n}`).join(', ')})`}
+                .{' '}
+                {t('Gleiche Einträge werden überschrieben.', 'Matching entries will be overwritten.')}{' '}
+                <span className="text-ink">
+                  {t(
+                    'Vorher wird deine aktuelle Sicherung automatisch heruntergeladen.',
+                    'Your current backup will be downloaded automatically first.',
+                  )}
+                </span>
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button className="btn-primary" onClick={confirmImport} disabled={busy}>
+                  {busy ? t('Importiere…', 'Importing…') : t('Importieren', 'Import')}
+                </button>
+                <button className="btn-ghost" onClick={() => setPending(null)} disabled={busy}>
+                  {t('Abbrechen', 'Cancel')}
+                </button>
+              </div>
+            </div>
+          )}
+          {msg && <p className="text-sm text-accent">{msg}</p>}
         </div>
 
         <div className="card p-6">
           <h2 className="text-lg">App</h2>
-          <p className="mt-1 text-sm text-muted">
-            Plannery · Build {__BUILD__}
-          </p>
+          <p className="mt-1 text-sm text-muted">Plannery · Build {__BUILD__}</p>
           <p className="mt-1 text-xs text-muted">
-            Ende-zu-Ende verschlüsselt · schützt deine Inhalte vor Dritten und dem Anbieter. Schützt
-            nicht vor einem kompromittierten Gerät, Schadcode oder einer zu einfachen Passphrase.
+            {t(
+              'Ende-zu-Ende verschlüsselt · schützt deine Inhalte vor Dritten und dem Anbieter. Schützt nicht vor einem kompromittierten Gerät, Schadcode oder einer zu einfachen Passphrase.',
+              'End-to-end encrypted · protects your content from third parties and the provider. Does not protect against a compromised device, malware, or a passphrase that is too weak.',
+            )}
           </p>
         </div>
       </div>
@@ -170,17 +191,27 @@ export function Settings() {
 }
 
 function AppearanceCard() {
+  const t = useT()
   const { mode, palette, setMode, setPalette } = useTheme()
+  const langMode = useLangMode()
   const modes: [Mode, string][] = [
-    ['system', 'System'],
-    ['light', 'Hell'],
-    ['dark', 'Dunkel'],
+    ['system', t('System', 'System')],
+    ['light', t('Hell', 'Light')],
+    ['dark', t('Dunkel', 'Dark')],
+  ]
+  const langs: [LangMode, string][] = [
+    ['system', t('System', 'System')],
+    ['de', 'Deutsch'],
+    ['en', 'English'],
   ]
   return (
     <div className="card p-6">
-      <h2 className="text-lg">Erscheinungsbild</h2>
+      <h2 className="text-lg">{t('Erscheinungsbild', 'Appearance')}</h2>
       <p className="mt-1 text-sm text-muted">
-        Standard folgt deinem iOS-Modus. Du kannst umschalten und eine Farbpalette wählen.
+        {t(
+          'Standard folgt deinem iOS-Modus. Du kannst umschalten und eine Farbpalette wählen.',
+          'Default follows your iOS mode. You can switch it and pick a colour palette.',
+        )}
       </p>
       <div className="mt-3 inline-flex rounded-full border border-line bg-surface p-1">
         {modes.map(([id, label]) => (
@@ -193,7 +224,21 @@ function AppearanceCard() {
           </button>
         ))}
       </div>
-      <p className="mb-2 mt-4 text-sm text-muted">Farbpalette</p>
+
+      <p className="mb-2 mt-4 text-sm text-muted">{t('Sprache', 'Language')}</p>
+      <div className="inline-flex rounded-full border border-line bg-surface p-1">
+        {langs.map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setLangMode(id)}
+            className={cn('rounded-full px-4 py-1.5 text-sm transition-colors', langMode === id ? 'bg-accent text-white' : 'text-muted')}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <p className="mb-2 mt-4 text-sm text-muted">{t('Farbpalette', 'Colour palette')}</p>
       <div className="flex flex-wrap gap-2">
         {PALETTES.map((p) => (
           <button
@@ -206,7 +251,7 @@ function AppearanceCard() {
             aria-pressed={palette === p.id}
           >
             <span className="h-4 w-4 rounded-full" style={{ background: p.swatch }} />
-            {p.name}
+            {t(p.name, p.nameEn)}
           </button>
         ))}
       </div>
@@ -215,6 +260,7 @@ function AppearanceCard() {
 }
 
 function ProfileCard() {
+  const t = useT()
   const { name, save } = useDisplayName()
   const [val, setVal] = useState('')
   const [saved, setSaved] = useState(false)
@@ -234,18 +280,20 @@ function ProfileCard() {
 
   return (
     <div className="card p-6">
-      <h2 className="text-lg">Profil</h2>
-      <p className="mt-1 text-sm text-muted">Mit diesem Namen wirst du auf der Startseite begrüßt.</p>
+      <h2 className="text-lg">{t('Profil', 'Profile')}</h2>
+      <p className="mt-1 text-sm text-muted">
+        {t('Mit diesem Namen wirst du auf der Startseite begrüßt.', 'You’ll be greeted with this name on the home screen.')}
+      </p>
       <div className="mt-3 flex gap-2">
         <input
           className="input flex-1"
           value={val}
           onChange={(e) => setVal(e.target.value)}
-          placeholder="Dein Name"
+          placeholder={t('Dein Name', 'Your name')}
           autoComplete="given-name"
         />
         <button className="btn-primary" onClick={onSave} disabled={busy}>
-          {saved ? 'Gespeichert' : 'Speichern'}
+          {saved ? t('Gespeichert', 'Saved') : t('Speichern', 'Save')}
         </button>
       </div>
     </div>

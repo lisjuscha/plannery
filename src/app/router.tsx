@@ -2,6 +2,7 @@ import { createHashRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { Layout } from './Layout'
 import { Settings } from './Settings'
 import { Today } from '@/modules/planner/Today'
+import { Tracker } from '@/modules/tracker/TrackerPage'
 import { ClosetLayout } from '@/modules/closet/ClosetLayout'
 import { Teile } from '@/modules/closet/Teile'
 import { Outfits } from '@/modules/closet/Outfits'
@@ -33,6 +34,7 @@ const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { index: true, element: <Today /> },
+      { path: 'uebersicht', element: <Tracker /> },
       {
         path: 'closet',
         element: <ClosetLayout />,

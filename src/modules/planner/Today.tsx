@@ -9,16 +9,18 @@ import { toast } from '@/components/ui/toast'
 import { formatLong, todayKey } from '@/lib/date'
 import { useAuth } from '@/auth/AuthProvider'
 import { AFFIRMATIONS } from '@/content/affirmations'
+import { useT } from '@/i18n'
 import { Habits } from './HabitsCard'
 import type { Goal, PlannerTask } from './types'
 
 export function Today() {
   const { user } = useAuth()
+  const t = useT()
   const { name: displayName } = useDisplayName()
   const prefs = useModulePrefs()
   const name = displayName || (user?.email?.split('@')[0] ?? '')
   const hour = new Date().getHours()
-  const greeting = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend'
+  const greeting = hour < 11 ? t('Guten Morgen', 'Good morning') : hour < 18 ? t('Hallo', 'Hello') : t('Guten Abend', 'Good evening')
   const tiles = NAV_ITEMS.filter((i) => !i.end && isEnabled(prefs, i.key))
   const [aff, setAff] = useState(() => Math.floor(Math.random() * AFFIRMATIONS.length))
 
@@ -32,21 +34,21 @@ export function Today() {
         <button
           onClick={() => setAff((a) => (a + 1) % AFFIRMATIONS.length)}
           className="btn-ghost shrink-0 !px-2"
-          aria-label="Andere Affirmation"
+          aria-label={t('Andere Affirmation', 'Another affirmation')}
         >
           <RefreshCw className="h-4 w-4" />
         </button>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {tiles.map((t) => (
+        {tiles.map((tile) => (
           <Link
-            key={t.to}
-            to={t.to}
+            key={tile.to}
+            to={tile.to}
             className="card group flex flex-col gap-3 p-5 transition-transform hover:-translate-y-0.5"
           >
-            <t.icon className="h-6 w-6 text-accent" strokeWidth={1.75} />
-            <span className="text-sm font-medium">{t.label}</span>
+            <tile.icon className="h-6 w-6 text-accent" strokeWidth={1.75} />
+            <span className="text-sm font-medium">{t(tile.label, tile.labelEn)}</span>
           </Link>
         ))}
       </div>
@@ -59,52 +61,53 @@ export function Today() {
 }
 
 function Tasks() {
+  const t = useT()
   const today = todayKey()
   const { items, add, update, remove } = useRepo<PlannerTask>('plannerEntries')
   const [title, setTitle] = useState('')
   const todays = useMemo(
-    () => items.filter((t) => t.date === today).sort((a, b) => Number(a.done) - Number(b.done)),
+    () => items.filter((task) => task.date === today).sort((a, b) => Number(a.done) - Number(b.done)),
     [items, today],
   )
 
   async function onAdd(e: React.FormEvent) {
     e.preventDefault()
-    const t = title.trim()
-    if (!t) return
+    const v = title.trim()
+    if (!v) return
     try {
-      await add({ date: today, title: t, done: false } as Omit<PlannerTask, 'id' | 'createdAt' | 'updatedAt'>)
+      await add({ date: today, title: v, done: false } as Omit<PlannerTask, 'id' | 'createdAt' | 'updatedAt'>)
       setTitle('')
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Fehler', 'error')
+      toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error')
     }
   }
 
   return (
     <div className="card mt-6 p-5">
-      <h2 className="mb-3 text-xl">Aufgaben heute</h2>
+      <h2 className="mb-3 text-xl">{t('Aufgaben heute', 'Tasks today')}</h2>
       <form onSubmit={onAdd} className="mb-3 flex gap-2">
-        <input className="input flex-1" placeholder="Was steht an?" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <button type="submit" className="btn-primary !px-3" aria-label="Hinzufügen">
+        <input className="input flex-1" placeholder={t('Was steht an?', 'What’s on?')} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <button type="submit" className="btn-primary !px-3" aria-label={t('Hinzufügen', 'Add')}>
           <Plus className="h-5 w-5" />
         </button>
       </form>
       {todays.length === 0 ? (
-        <p className="text-sm text-muted">Noch keine Aufgaben für heute.</p>
+        <p className="text-sm text-muted">{t('Noch keine Aufgaben für heute.', 'No tasks for today yet.')}</p>
       ) : (
         <ul className="divide-y divide-line">
-          {todays.map((t) => (
-            <li key={t.id} className="flex items-center gap-3 py-2">
+          {todays.map((task) => (
+            <li key={task.id} className="flex items-center gap-3 py-2">
               <button
-                onClick={() => update(t.id, { done: !t.done })}
-                aria-label={t.done ? 'Offen' : 'Erledigt'}
+                onClick={() => update(task.id, { done: !task.done })}
+                aria-label={task.done ? t('Offen', 'Reopen') : t('Erledigt', 'Done')}
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
-                  t.done ? 'border-accent bg-accent text-white' : 'border-line'
+                  task.done ? 'border-accent bg-accent text-white' : 'border-line'
                 }`}
               >
-                {t.done && <Check className="h-4 w-4" />}
+                {task.done && <Check className="h-4 w-4" />}
               </button>
-              <span className={`flex-1 ${t.done ? 'text-muted line-through' : ''}`}>{t.title}</span>
-              <button onClick={() => remove(t.id)} className="text-muted hover:text-red-500" aria-label="Löschen">
+              <span className={`flex-1 ${task.done ? 'text-muted line-through' : ''}`}>{task.title}</span>
+              <button onClick={() => remove(task.id)} className="text-muted hover:text-red-500" aria-label={t('Löschen', 'Delete')}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </li>
@@ -116,42 +119,43 @@ function Tasks() {
 }
 
 function Goals() {
+  const t = useT()
   const { items, add, update, remove } = useRepo<Goal>('goals')
   const [title, setTitle] = useState('')
   const sorted = useMemo(() => [...items].sort((a, b) => Number(a.done) - Number(b.done)), [items])
 
   async function onAdd(e: React.FormEvent) {
     e.preventDefault()
-    const t = title.trim()
-    if (!t) return
+    const v = title.trim()
+    if (!v) return
     try {
-      await add({ title: t, done: false } as Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>)
+      await add({ title: v, done: false } as Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>)
       setTitle('')
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Fehler', 'error')
+      toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error')
     }
   }
 
   return (
     <div className="card mt-6 p-5">
       <h2 className="mb-3 flex items-center gap-2 text-xl">
-        <Target className="h-5 w-5 text-accent" /> Ziele
+        <Target className="h-5 w-5 text-accent" /> {t('Ziele', 'Goals')}
       </h2>
       <form onSubmit={onAdd} className="mb-3 flex gap-2">
-        <input className="input flex-1" placeholder="Ein Ziel …" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <button type="submit" className="btn-primary !px-3" aria-label="Hinzufügen">
+        <input className="input flex-1" placeholder={t('Ein Ziel …', 'A goal …')} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <button type="submit" className="btn-primary !px-3" aria-label={t('Hinzufügen', 'Add')}>
           <Plus className="h-5 w-5" />
         </button>
       </form>
       {sorted.length === 0 ? (
-        <p className="text-sm text-muted">Noch keine Ziele.</p>
+        <p className="text-sm text-muted">{t('Noch keine Ziele.', 'No goals yet.')}</p>
       ) : (
         <ul className="divide-y divide-line">
           {sorted.map((g) => (
             <li key={g.id} className="flex items-center gap-3 py-2">
               <button
                 onClick={() => update(g.id, { done: !g.done })}
-                aria-label={g.done ? 'Offen' : 'Erledigt'}
+                aria-label={g.done ? t('Offen', 'Reopen') : t('Erledigt', 'Done')}
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
                   g.done ? 'border-accent bg-accent text-white' : 'border-line'
                 }`}
@@ -159,7 +163,7 @@ function Goals() {
                 {g.done && <Check className="h-4 w-4" />}
               </button>
               <span className={`flex-1 ${g.done ? 'text-muted line-through' : ''}`}>{g.title}</span>
-              <button onClick={() => remove(g.id)} className="text-muted hover:text-red-500" aria-label="Löschen">
+              <button onClick={() => remove(g.id)} className="text-muted hover:text-red-500" aria-label={t('Löschen', 'Delete')}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </li>

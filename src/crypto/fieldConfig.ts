@@ -13,6 +13,8 @@ const PLAINTEXT: Record<string, string[]> = {
   goals: ['done', 'due'],
   habits: ['icon', 'order'],
   habitLog: ['date', 'habitId'],
+  trackers: ['icon', 'order'],
+  trackerLog: ['trackerId', 'date', 'categoryId'],
   diaryEntries: ['date', 'mood'],
   moneyTx: ['type', 'category', 'date'],
   budgets: ['category'],

@@ -5,16 +5,17 @@ export type Mode = 'system' | 'light' | 'dark'
 export interface Palette {
   id: string
   name: string
+  nameEn: string
   swatch: string
 }
 
-/** Auswählbare Farbpaletten (Token-Werte stehen in styles/theme.css). */
+/** Selectable colour palettes (token values live in styles/theme.css). */
 export const PALETTES: Palette[] = [
-  { id: 'cream', name: 'Creme', swatch: '#A88B6E' },
-  { id: 'rose', name: 'Rosé', swatch: '#C0788C' },
-  { id: 'sage', name: 'Salbei', swatch: '#769478' },
-  { id: 'lavender', name: 'Lavendel', swatch: '#8A7ABE' },
-  { id: 'ocean', name: 'Ozean', swatch: '#5A8EA6' },
+  { id: 'cream', name: 'Creme', nameEn: 'Cream', swatch: '#A88B6E' },
+  { id: 'rose', name: 'Rosé', nameEn: 'Rosé', swatch: '#C0788C' },
+  { id: 'sage', name: 'Salbei', nameEn: 'Sage', swatch: '#769478' },
+  { id: 'lavender', name: 'Lavendel', nameEn: 'Lavender', swatch: '#8A7ABE' },
+  { id: 'ocean', name: 'Ozean', nameEn: 'Ocean', swatch: '#5A8EA6' },
 ]
 
 const MODE_KEY = 'plannery:mode'
