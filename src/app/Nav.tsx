@@ -9,13 +9,13 @@ export function Nav() {
   const items = NAV_ITEMS.filter((i) => isEnabled(prefs, i.key))
   return (
     <>
-      {/* Bottom-Nav (mobil) */}
+      {/* Bottom-Nav (mobil) – schwebende „Liquid Glass"-Leiste */}
       <nav
         aria-label="Hauptnavigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur md:hidden"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="fixed inset-x-0 bottom-0 z-30 md:hidden"
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       >
-        <ul className="mx-auto flex max-w-xl items-stretch justify-between px-1">
+        <ul className="mx-3 flex items-stretch justify-between rounded-2xl border border-line/60 bg-card/70 px-1 shadow-soft backdrop-blur-xl backdrop-saturate-150">
           {items.map((item) => (
             <li key={item.to} className="flex-1">
               <NavLink
@@ -23,7 +23,7 @@ export function Nav() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors',
+                    'flex flex-col items-center gap-0.5 rounded-xl py-2.5 text-[10px] font-medium transition-colors',
                     isActive ? 'text-accent' : 'text-muted hover:text-ink',
                   )
                 }
