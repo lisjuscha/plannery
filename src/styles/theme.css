@@ -18,14 +18,14 @@
 }
 .dark,
 .dark[data-palette='sandsky'] {
-  --c-cream: 25 24 22;
-  --c-surface: 31 29 27;
-  --c-card: 38 35 32;
-  --c-ink: 236 232 226;
-  --c-muted: 166 158 148;
-  --c-line: 54 50 46;
-  --c-accent: 143 178 214;
-  --c-accent-soft: 44 52 62;
+  --c-cream: 20 22 26;
+  --c-surface: 26 29 34;
+  --c-card: 33 37 43;
+  --c-ink: 230 234 240;
+  --c-muted: 150 158 170;
+  --c-line: 50 56 65;
+  --c-accent: 150 184 220;
+  --c-accent-soft: 38 50 66;
   color-scheme: dark;
 }
 
@@ -41,14 +41,14 @@
   color-scheme: light;
 }
 .dark[data-palette='cerulean'] {
-  --c-cream: 23 20 17;
-  --c-surface: 29 25 21;
-  --c-card: 36 31 26;
-  --c-ink: 243 236 223;
-  --c-muted: 174 162 146;
-  --c-line: 54 47 40;
-  --c-accent: 150 180 210;
-  --c-accent-soft: 42 50 60;
+  --c-cream: 21 22 26;
+  --c-surface: 27 29 34;
+  --c-card: 34 37 43;
+  --c-ink: 234 236 240;
+  --c-muted: 156 162 172;
+  --c-line: 51 56 64;
+  --c-accent: 150 182 214;
+  --c-accent-soft: 40 50 64;
   color-scheme: dark;
 }
 
@@ -64,14 +64,14 @@
   color-scheme: light;
 }
 .dark[data-palette='rosecafe'] {
-  --c-cream: 27 21 22;
-  --c-surface: 34 27 28;
-  --c-card: 42 33 35;
-  --c-ink: 246 233 231;
-  --c-muted: 190 154 156;
-  --c-line: 61 49 51;
-  --c-accent: 206 140 146;
-  --c-accent-soft: 58 44 46;
+  --c-cream: 26 21 22;
+  --c-surface: 32 26 27;
+  --c-card: 39 32 34;
+  --c-ink: 244 234 233;
+  --c-muted: 188 158 160;
+  --c-line: 60 49 51;
+  --c-accent: 212 148 154;
+  --c-accent-soft: 62 45 47;
   color-scheme: dark;
 }
 
@@ -110,14 +110,14 @@
   color-scheme: light;
 }
 .dark[data-palette='orchard'] {
-  --c-cream: 25 22 20;
-  --c-surface: 31 28 25;
-  --c-card: 38 34 30;
-  --c-ink: 237 232 226;
+  --c-cream: 24 21 19;
+  --c-surface: 30 27 24;
+  --c-card: 37 33 30;
+  --c-ink: 240 234 228;
   --c-muted: 170 160 148;
-  --c-line: 57 52 46;
-  --c-accent: 196 116 108;
-  --c-accent-soft: 58 44 40;
+  --c-line: 57 51 46;
+  --c-accent: 210 126 116;
+  --c-accent-soft: 64 46 42;
   color-scheme: dark;
 }
 
