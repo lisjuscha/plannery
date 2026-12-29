@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Plannery · Fonts & Farben</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=Pinyon+Script&family=Dancing+Script:wght@500;600&family=Great+Vibes&family=Parisienne&family=Sacramento&family=Tangerine:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body { font-family: Inter, system-ui, sans-serif; background: #ece9e4; color: #2c2824; padding: 24px 16px 64px; line-height: 1.5; }
+      h1 { font-size: 20px; margin-bottom: 4px; }
+      h2 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: #8a8178; margin: 32px 0 12px; font-weight: 600; }
+      .sub { color: #8a8178; font-size: 13px; margin-bottom: 8px; }
+      .wrap { max-width: 920px; margin: 0 auto; }
+
+      /* Fonts */
+      .fontrow { background: #fff; border: 1px solid #e5dfd6; border-radius: 16px; padding: 16px 18px; margin-bottom: 10px; }
+      .fontname { font-size: 12px; color: #8a8178; letter-spacing: .04em; margin-bottom: 2px; }
+      .fontbig { color: #9e4b46; line-height: 1.1; }
+      .fontsample { color: #4e3c35; }
+
+      /* Palettes */
+      .pal { margin-bottom: 26px; }
+      .palname { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+      .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } }
+      .mock { border-radius: 18px; padding: 16px; border: 1px solid rgba(0,0,0,.06); overflow: hidden; }
+      .modelbl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-bottom: 10px; }
+      .card { border-radius: 14px; padding: 14px; border: 1px solid; }
+      .script { font-size: 30px; line-height: 1; margin-bottom: 6px; }
+      .body { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 17px; font-style: italic; }
+      .muted { font-size: 12px; margin-top: 6px; }
+      .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+      .btn { border: none; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 500; color: #fff; }
+      .chip { border-radius: 999px; padding: 6px 12px; font-size: 12px; }
+      .sw { display: flex; gap: 6px; margin-top: 10px; }
+      .sw span { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,.08); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Plannery · Fonts & Farben</h1>
+      <p class="sub">Zum Ansehen. Sag mir, welche Deko-Schrift und welche Paletten (hell/dunkel) du willst.</p>
+
+      <h2>Deko-Schriften</h2>
+      <div id="fonts"></div>
+
+      <h2>Farbpaletten — hell & dunkel</h2>
+      <div id="palettes"></div>
+    </div>
+
+    <script>
+      const FONTS = [
+        { id: 'pinyon', name: 'Pinyon Script', family: "'Pinyon Script', cursive", note: 'fein, edel (aktueller Default)' },
+        { id: 'parisienne', name: 'Parisienne', family: "'Parisienne', cursive", note: 'weich, romantisch' },
+        { id: 'greatvibes', name: 'Great Vibes', family: "'Great Vibes', cursive", note: 'fließend, elegant' },
+        { id: 'sacramento', name: 'Sacramento', family: "'Sacramento', cursive", note: 'cleane Monoline (Vorschlag)' },
+        { id: 'tangerine', name: 'Tangerine', family: "'Tangerine', cursive", note: 'sehr fein, kalligrafisch (Vorschlag)' },
+        { id: 'dancing', name: 'Dancing Script', family: "'Dancing Script', cursive", note: 'verspielt (aktuell)' },
+      ]
+      const fontsEl = document.getElementById('fonts')
+      FONTS.forEach((f) => {
+        const d = document.createElement('div')
+        d.className = 'fontrow'
+        d.innerHTML =
+          '<div class="fontname">' + f.name + ' — ' + f.note + '</div>' +
+          '<div class="fontbig" style="font-family:' + f.family + ';font-size:44px">Plannery</div>' +
+          '<div class="fontsample" style="font-family:' + f.family + ';font-size:26px">Guten Morgen, Lisa</div>'
+        fontsEl.appendChild(d)
+      })
+
+      // Palettes: [bg, surface, card, ink, muted, line, accent, accentSoft]
+      const P = [
+        { name: 'Sand & Sky',
+          light: ['#EDEAE5','#F3F0EB','#FAF8F4','#4E3C35','#8C8278','#E0DBD3','#648EC0','#D8E5F3'],
+          dark:  ['#14161A','#1A1D22','#21252B','#E6EAF0','#969EAA','#323841','#96B8DC','#263242'] },
+        { name: 'Cerulean',
+          light: ['#F6F2E5','#FAF6EB','#FDFBF3','#2A1E1A','#807064','#E9E2D2','#6E8CB2','#DCE6F2'],
+          dark:  ['#15161A','#1B1D22','#22252B','#EAECF0','#9CA2AC','#333840','#96B6D6','#283240'] },
+        { name: 'Rosé Café',
+          light: ['#F7EEE3','#FAF3EA','#FEFAF5','#4A262A','#9C7678','#EEE1D8','#B46C72','#FADFE0'],
+          dark:  ['#1A1516','#201A1B','#272022','#F4EAE9','#BC9EA0','#3C3133','#D4949A','#3E2D2F'] },
+        { name: 'Blueberry',
+          light: ['#F2F4F7','#F6F8FA','#FCFDFF','#2F3A55','#6C707C','#DEE2E9','#5C6B8A','#DBE2ED'],
+          dark:  ['#12151B','#181C23','#1F242C','#E4E8F0','#969EAC','#303742','#96AACA','#263040'] },
+        { name: 'Terracotta',
+          light: ['#F4F1EC','#F8F5F0','#FCFAF6','#40362F','#80766C','#E4DED6','#9E4B46','#F0DDD6'],
+          dark:  ['#181513','#1E1B18','#25211E','#F0EAE4','#AAA094','#39332E','#D27E74','#402E2A'] },
+      ]
+      function mock(mode, c) {
+        const [bg, surface, card, ink, muted, line, accent, soft] = c
+        return (
+          '<div class="mock" style="background:' + bg + ';color:' + ink + '">' +
+            '<div class="modelbl">' + mode + '</div>' +
+            '<div class="card" style="background:' + card + ';border-color:' + line + '">' +
+              '<div class="script" style="font-family:\'Pinyon Script\',cursive;color:' + accent + '">Guten Morgen</div>' +
+              '<div class="body">Ich darf heute langsam machen.</div>' +
+              '<div class="muted" style="color:' + muted + '">Dienstag, 30. Dezember 2026</div>' +
+              '<div class="row">' +
+                '<span class="btn" style="background:' + accent + '">Speichern</span>' +
+                '<span class="chip" style="background:' + soft + ';color:' + ink + '">Rituale</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="sw">' +
+              '<span style="background:' + accent + '"></span>' +
+              '<span style="background:' + soft + '"></span>' +
+              '<span style="background:' + card + '"></span>' +
+              '<span style="background:' + line + '"></span>' +
+              '<span style="background:' + ink + '"></span>' +
+            '</div>' +
+          '</div>'
+        )
+      }
+      const palEl = document.getElementById('palettes')
+      P.forEach((p) => {
+        const d = document.createElement('div')
+        d.className = 'pal'
+        d.innerHTML = '<div class="palname">' + p.name + '</div><div class="pair">' + mock('Light', p.light) + mock('Dark', p.dark) + '</div>'
+        palEl.appendChild(d)
+      })
+    </script>
+  </body>
+</html>

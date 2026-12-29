@@ -9,7 +9,7 @@ export interface Palette {
   swatch: string
 }
 
-/** Selectable decorative (script) fonts for the atelier headings/taglines. */
+/** Selectable decorative (script) fonts for the headings/taglines. */
 export interface ScriptFont {
   id: string
   name: string

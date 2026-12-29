@@ -237,7 +237,6 @@ function AuthScreen() {
     <Shell>
       <div className="text-center">
         <p className="font-script text-5xl text-accent">Plannery</p>
-        <h1 className="mt-1 text-2xl">Atelier</h1>
         <p className="mt-2 text-sm text-muted">
           {setupMode
             ? t('Lege dein Master-Passwort fest.', 'Set your master password.')

@@ -4,7 +4,7 @@ import { MODULE_ITEMS } from './navItems'
 import { isEnabled, useModulePrefs } from './modulePrefs'
 import { useT } from '@/i18n'
 
-/** Hub: a grid of atelier module cards linking into each area. */
+/** Hub: a grid of module cards linking into each area. */
 export function Hub() {
   const t = useT()
   const prefs = useModulePrefs()

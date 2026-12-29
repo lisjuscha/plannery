@@ -45,7 +45,6 @@ export function Nav() {
       >
         <div className="px-3">
           <p className="font-script text-3xl leading-none text-accent">Plannery</p>
-          <p className="text-xs text-muted">Atelier</p>
         </div>
         <ul className="mt-8 space-y-1">
           {items.map((item) => (

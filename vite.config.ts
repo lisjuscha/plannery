@@ -32,7 +32,7 @@ export default defineConfig({
       includeAssets: ['icons/favicon.svg'],
       manifest: {
         id: base,
-        name: 'Plannery Atelier',
+        name: 'Plannery',
         short_name: 'Plannery',
         description: 'Dein ästhetischer digitaler All-in-one-Planner.',
         theme_color: '#F4F1EC',
