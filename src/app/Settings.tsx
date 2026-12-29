@@ -3,6 +3,7 @@ import { Download, Upload } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
 import { useDisplayName } from './profile'
+import { useTheme, PALETTES, type Mode } from './theme'
 import { exportBackup, parseBackup, applyBackup, type ParsedBackup } from '@/data/backup'
 import { TOGGLEABLE_MODULES } from './navItems'
 import { isEnabled, setModule, useModulePrefs } from './modulePrefs'
@@ -63,6 +64,7 @@ export function Settings() {
     <Page title="Einstellungen" subtitle={user?.email ?? undefined}>
       <div className="space-y-4">
         <ProfileCard />
+        <AppearanceCard />
         <div className="card p-6">
           <h2 className="text-lg">Module</h2>
           <p className="mt-1 text-sm text-muted">
@@ -164,6 +166,51 @@ export function Settings() {
         </div>
       </div>
     </Page>
+  )
+}
+
+function AppearanceCard() {
+  const { mode, palette, setMode, setPalette } = useTheme()
+  const modes: [Mode, string][] = [
+    ['system', 'System'],
+    ['light', 'Hell'],
+    ['dark', 'Dunkel'],
+  ]
+  return (
+    <div className="card p-6">
+      <h2 className="text-lg">Erscheinungsbild</h2>
+      <p className="mt-1 text-sm text-muted">
+        Standard folgt deinem iOS-Modus. Du kannst umschalten und eine Farbpalette wählen.
+      </p>
+      <div className="mt-3 inline-flex rounded-full border border-line bg-surface p-1">
+        {modes.map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setMode(id)}
+            className={cn('rounded-full px-4 py-1.5 text-sm transition-colors', mode === id ? 'bg-accent text-white' : 'text-muted')}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="mb-2 mt-4 text-sm text-muted">Farbpalette</p>
+      <div className="flex flex-wrap gap-2">
+        {PALETTES.map((p) => (
+          <button
+            key={p.id}
+            onClick={() => setPalette(p.id)}
+            className={cn(
+              'flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors',
+              palette === p.id ? 'border-accent bg-accent-soft' : 'border-line hover:bg-accent-soft/50',
+            )}
+            aria-pressed={palette === p.id}
+          >
+            <span className="h-4 w-4 rounded-full" style={{ background: p.swatch }} />
+            {p.name}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 

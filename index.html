@@ -10,12 +10,13 @@
       html.dark { background: #1a1816; }
     </style>
     <script>
-      // Theme vor dem Paint setzen → kein Hell/Dunkel-Blitz beim Start.
+      // Modus + Palette vor dem Paint setzen → kein Hell/Dunkel-Blitz, richtige Farben sofort.
       ;(function () {
         try {
-          var t = localStorage.getItem('plannery:theme')
-          var dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+          var m = localStorage.getItem('plannery:mode') || 'system'
+          var dark = m === 'dark' || (m !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
           if (dark) document.documentElement.classList.add('dark')
+          document.documentElement.setAttribute('data-palette', localStorage.getItem('plannery:palette') || 'cream')
         } catch (e) {}
       })()
     </script>

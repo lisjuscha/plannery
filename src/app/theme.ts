@@ -1,26 +1,83 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useReducer } from 'react'
 
-type Theme = 'light' | 'dark'
-const KEY = 'plannery:theme'
+export type Mode = 'system' | 'light' | 'dark'
 
-function systemTheme(): Theme {
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+export interface Palette {
+  id: string
+  name: string
+  swatch: string
 }
 
-function apply(theme: Theme) {
-  document.documentElement.classList.toggle('dark', theme === 'dark')
+/** Auswählbare Farbpaletten (Token-Werte stehen in styles/theme.css). */
+export const PALETTES: Palette[] = [
+  { id: 'cream', name: 'Creme', swatch: '#A88B6E' },
+  { id: 'rose', name: 'Rosé', swatch: '#C0788C' },
+  { id: 'sage', name: 'Salbei', swatch: '#769478' },
+  { id: 'lavender', name: 'Lavendel', swatch: '#8A7ABE' },
+  { id: 'ocean', name: 'Ozean', swatch: '#5A8EA6' },
+]
+
+const MODE_KEY = 'plannery:mode'
+const PALETTE_KEY = 'plannery:palette'
+
+function systemDark(): boolean {
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
+}
+function effectiveDark(m: Mode): boolean {
+  return m === 'dark' || (m === 'system' && systemDark())
+}
+
+let mode: Mode = ((): Mode => {
+  const v = window.localStorage.getItem(MODE_KEY)
+  return v === 'light' || v === 'dark' || v === 'system' ? v : 'system'
+})()
+let palette = window.localStorage.getItem(PALETTE_KEY) || 'cream'
+
+let listeners: Array<() => void> = []
+const emit = () => listeners.forEach((l) => l())
+
+function apply() {
+  const root = document.documentElement
+  root.classList.toggle('dark', effectiveDark(mode))
+  root.setAttribute('data-palette', palette)
+  // theme-color (Statusleiste) an die aktuelle Hintergrundfarbe der Palette anpassen.
   const meta = document.querySelector('meta[name="theme-color"]')
-  meta?.setAttribute('content', theme === 'dark' ? '#1A1816' : '#F4F1EC')
+  if (meta) {
+    const bg = getComputedStyle(root).getPropertyValue('--c-cream').trim()
+    if (bg) meta.setAttribute('content', `rgb(${bg})`)
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (mode === 'system') {
+      apply()
+      emit()
+    }
+  })
+  apply()
+}
+
+export function setMode(m: Mode) {
+  mode = m
+  window.localStorage.setItem(MODE_KEY, m)
+  apply()
+  emit()
+}
+export function setPalette(p: string) {
+  palette = p
+  window.localStorage.setItem(PALETTE_KEY, p)
+  apply()
+  emit()
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(
-    () => (window.localStorage.getItem(KEY) as Theme) || systemTheme(),
-  )
+  const [, force] = useReducer((x) => x + 1, 0)
   useEffect(() => {
-    apply(theme)
-    window.localStorage.setItem(KEY, theme)
-  }, [theme])
-
-  return { theme, toggle: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) }
+    listeners.push(force)
+    return () => {
+      listeners = listeners.filter((l) => l !== force)
+    }
+  }, [])
+  return { mode, palette, isDark: effectiveDark(mode), setMode, setPalette }
 }

@@ -6,7 +6,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { Toaster } from '@/components/ui/toast'
 
 export function Layout() {
-  const { theme, toggle } = useTheme()
+  const { isDark, setMode } = useTheme()
   const { user, signOut } = useAuth()
 
   return (
@@ -15,11 +15,11 @@ export function Layout() {
         <p className="font-script text-2xl text-accent md:hidden">Plannery</p>
         <div className="ml-auto flex items-center gap-1">
           <button
-            onClick={toggle}
+            onClick={() => setMode(isDark ? 'light' : 'dark')}
             className="btn-ghost !px-2"
-            aria-label={theme === 'dark' ? 'Helles Design' : 'Dunkles Design'}
+            aria-label={isDark ? 'Helles Design' : 'Dunkles Design'}
           >
-            {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
           <Link to="/settings" className="btn-ghost !px-2" aria-label="Einstellungen">
             <SettingsIcon className="h-5 w-5" />

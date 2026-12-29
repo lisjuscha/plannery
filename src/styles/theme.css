@@ -2,21 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---- Design-Tokens: eine Quelle, hell & dunkel ---- */
-:root {
-  /* Creme-Palette aus dem Original */
-  --c-cream: 244 241 236; /* #F4F1EC */
+/* ---- Design-Tokens: Modus (hell/dunkel) × Farbpalette ----
+   Default (:root / .dark) = Creme. Weitere Paletten per [data-palette="id"]. */
+:root,
+:root[data-palette='cream'] {
+  --c-cream: 244 241 236;
   --c-surface: 249 247 243;
   --c-card: 255 255 255;
-  --c-ink: 44 40 36; /* warmes Dunkelbraun statt Schwarz */
+  --c-ink: 44 40 36;
   --c-muted: 122 113 102;
   --c-line: 229 223 214;
-  --c-accent: 168 139 110; /* gedämpftes Taupe/Mocca */
+  --c-accent: 168 139 110;
   --c-accent-soft: 232 223 212;
   color-scheme: light;
 }
-
-.dark {
+.dark,
+.dark[data-palette='cream'] {
   --c-cream: 26 24 22;
   --c-surface: 32 29 27;
   --c-card: 40 36 33;
@@ -25,6 +26,98 @@
   --c-line: 58 52 47;
   --c-accent: 198 170 140;
   --c-accent-soft: 64 56 49;
+  color-scheme: dark;
+}
+
+[data-palette='rose'] {
+  --c-cream: 250 244 245;
+  --c-surface: 252 247 248;
+  --c-card: 255 255 255;
+  --c-ink: 58 42 48;
+  --c-muted: 142 112 120;
+  --c-line: 236 222 226;
+  --c-accent: 192 120 140;
+  --c-accent-soft: 244 226 231;
+  color-scheme: light;
+}
+.dark[data-palette='rose'] {
+  --c-cream: 28 22 24;
+  --c-surface: 35 27 30;
+  --c-card: 43 33 37;
+  --c-ink: 243 232 235;
+  --c-muted: 182 155 162;
+  --c-line: 62 50 55;
+  --c-accent: 214 150 168;
+  --c-accent-soft: 66 50 56;
+  color-scheme: dark;
+}
+
+[data-palette='sage'] {
+  --c-cream: 242 246 241;
+  --c-surface: 247 250 246;
+  --c-card: 255 255 255;
+  --c-ink: 40 48 42;
+  --c-muted: 108 122 110;
+  --c-line: 222 230 222;
+  --c-accent: 118 148 120;
+  --c-accent-soft: 224 234 223;
+  color-scheme: light;
+}
+.dark[data-palette='sage'] {
+  --c-cream: 21 26 22;
+  --c-surface: 27 33 28;
+  --c-card: 34 41 35;
+  --c-ink: 232 238 232;
+  --c-muted: 154 168 156;
+  --c-line: 49 58 50;
+  --c-accent: 150 180 150;
+  --c-accent-soft: 48 60 50;
+  color-scheme: dark;
+}
+
+[data-palette='lavender'] {
+  --c-cream: 246 244 250;
+  --c-surface: 249 247 252;
+  --c-card: 255 255 255;
+  --c-ink: 46 42 58;
+  --c-muted: 118 112 142;
+  --c-line: 227 223 236;
+  --c-accent: 138 122 190;
+  --c-accent-soft: 231 225 244;
+  color-scheme: light;
+}
+.dark[data-palette='lavender'] {
+  --c-cream: 24 22 29;
+  --c-surface: 30 27 36;
+  --c-card: 37 33 44;
+  --c-ink: 235 232 243;
+  --c-muted: 162 155 182;
+  --c-line: 54 50 63;
+  --c-accent: 170 150 214;
+  --c-accent-soft: 55 49 66;
+  color-scheme: dark;
+}
+
+[data-palette='ocean'] {
+  --c-cream: 240 245 248;
+  --c-surface: 246 249 251;
+  --c-card: 255 255 255;
+  --c-ink: 34 46 54;
+  --c-muted: 104 120 130;
+  --c-line: 218 228 233;
+  --c-accent: 90 142 166;
+  --c-accent-soft: 220 232 238;
+  color-scheme: light;
+}
+.dark[data-palette='ocean'] {
+  --c-cream: 19 24 28;
+  --c-surface: 25 31 35;
+  --c-card: 31 38 43;
+  --c-ink: 228 236 240;
+  --c-muted: 148 164 174;
+  --c-line: 46 55 61;
+  --c-accent: 118 172 196;
+  --c-accent-soft: 44 56 63;
   color-scheme: dark;
 }
 
