@@ -12,7 +12,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
 function Splash({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-cream text-ink">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-cream text-ink">
       <p className="font-script text-4xl text-accent">Plannery</p>
       <p className="text-sm text-muted">{children}</p>
     </div>
@@ -41,7 +41,7 @@ function LoginScreen() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream px-6">
+    <div className="flex min-h-dvh items-center justify-center bg-cream px-6">
       <div className="card w-full max-w-sm p-8 text-center">
         <p className="font-script text-5xl text-accent">Plannery</p>
         <h1 className="mt-1 text-2xl">Atelier</h1>
@@ -90,7 +90,7 @@ function LoginScreen() {
 
 function SetupScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream px-6">
+    <div className="flex min-h-dvh items-center justify-center bg-cream px-6">
       <div className="card w-full max-w-md p-8">
         <p className="font-script text-4xl text-accent">Plannery</p>
         <h1 className="mt-1 text-xl">Fast fertig — Firebase verbinden</h1>

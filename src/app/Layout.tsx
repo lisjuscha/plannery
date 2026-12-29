@@ -10,7 +10,7 @@ export function Layout() {
   const { user, signOut } = useAuth()
 
   return (
-    <div className="min-h-screen md:pl-56">
+    <div className="min-h-dvh md:pl-56">
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-cream/90 px-4 py-3 backdrop-blur md:px-8">
         <p className="font-script text-2xl text-accent md:hidden">Plannery</p>
         <div className="ml-auto flex items-center gap-1">

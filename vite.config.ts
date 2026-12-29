@@ -8,6 +8,10 @@ const base = '/plannery/'
 
 export default defineConfig({
   base,
+  define: {
+    // Build-Zeitstempel für die Versionsanzeige in den Einstellungen.
+    __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'),
+  },
   resolve: {
     alias: { '@': path.resolve(__dirname, 'src') },
   },

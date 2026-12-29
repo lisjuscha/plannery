@@ -12,3 +12,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** Build-Zeitstempel (via Vite define). */
+declare const __BUILD__: string

@@ -1,6 +1,46 @@
 import { useState, type ReactNode } from 'react'
-import { KeyRound, ShieldCheck, Download, Lock } from 'lucide-react'
+import { KeyRound, ShieldCheck, Download, Lock, Eye, EyeOff } from 'lucide-react'
 import { useCrypto } from './CryptoProvider'
+
+function PasswordField({
+  value,
+  onChange,
+  placeholder,
+  autoComplete,
+  autoFocus,
+}: {
+  value: string
+  onChange: (v: string) => void
+  placeholder: string
+  autoComplete: 'new-password' | 'current-password'
+  autoFocus?: boolean
+}) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="relative">
+      <input
+        type={show ? 'text' : 'password'}
+        className="input pr-11"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        autoFocus={autoFocus}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-muted"
+        aria-label={show ? 'Passphrase verbergen' : 'Passphrase anzeigen'}
+      >
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+  )
+}
 
 export function CryptoGate({ children }: { children: ReactNode }) {
   const { status } = useCrypto()
@@ -12,7 +52,7 @@ export function CryptoGate({ children }: { children: ReactNode }) {
 
 function Splash({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-cream text-ink">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-cream text-ink">
       <p className="font-script text-4xl text-accent">Plannery</p>
       <p className="text-sm text-muted">{children}</p>
     </div>
@@ -21,7 +61,7 @@ function Splash({ children }: { children: ReactNode }) {
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream px-6">
+    <div className="flex min-h-dvh items-center justify-center bg-cream px-6">
       <div className="card w-full max-w-sm p-8">{children}</div>
     </div>
   )
@@ -101,21 +141,8 @@ function SetupScreen() {
         jedem Gerät einmal.
       </p>
       <form onSubmit={submit} className="mt-5 space-y-3">
-        <input
-          type="password"
-          className="input"
-          placeholder="Passphrase (min. 8 Zeichen)"
-          value={pass}
-          onChange={(e) => setPass(e.target.value)}
-          autoFocus
-        />
-        <input
-          type="password"
-          className="input"
-          placeholder="Passphrase bestätigen"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-        />
+        <PasswordField value={pass} onChange={setPass} placeholder="Passphrase (min. 8 Zeichen)" autoComplete="new-password" autoFocus />
+        <PasswordField value={confirm} onChange={setConfirm} placeholder="Passphrase bestätigen" autoComplete="new-password" />
         {error && <p className="text-sm text-red-500">{error}</p>}
         <button type="submit" className="btn-primary w-full" disabled={busy}>
           {busy ? 'Richte ein…' : 'Verschlüsselung aktivieren'}
@@ -170,7 +197,7 @@ function UnlockScreen() {
         <>
           <h1 className="mt-1 text-xl">Passphrase eingeben</h1>
           <form onSubmit={doUnlock} className="mt-5 space-y-3">
-            <input type="password" className="input" placeholder="Passphrase" value={pass} onChange={(e) => setPass(e.target.value)} autoFocus />
+            <PasswordField value={pass} onChange={setPass} placeholder="Passphrase" autoComplete="current-password" autoFocus />
             {error && <p className="text-sm text-red-500">{error}</p>}
             <button type="submit" className="btn-primary w-full" disabled={busy}>
               {busy ? 'Entsperre…' : 'Entsperren'}
@@ -185,8 +212,8 @@ function UnlockScreen() {
           <h1 className="mt-1 text-xl">Mit Recovery-Key</h1>
           <p className="mt-2 text-sm text-muted">Recovery-Key eingeben und eine neue Passphrase setzen.</p>
           <form onSubmit={doRecover} className="mt-4 space-y-3">
-            <input className="input font-mono" placeholder="XXXXX-XXXXX-…" value={recKey} onChange={(e) => setRecKey(e.target.value)} autoFocus />
-            <input type="password" className="input" placeholder="Neue Passphrase (min. 8)" value={newPass} onChange={(e) => setNewPass(e.target.value)} />
+            <input className="input font-mono" placeholder="XXXXX-XXXXX-…" value={recKey} onChange={(e) => setRecKey(e.target.value)} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoFocus />
+            <PasswordField value={newPass} onChange={setNewPass} placeholder="Neue Passphrase (min. 8)" autoComplete="new-password" />
             {error && <p className="text-sm text-red-500">{error}</p>}
             <button type="submit" className="btn-primary w-full" disabled={busy}>
               {busy ? 'Stelle wieder her…' : 'Wiederherstellen'}

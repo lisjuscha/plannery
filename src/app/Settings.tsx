@@ -118,6 +118,17 @@ export function Settings() {
         </div>
         {msg && <p className="text-sm text-accent">{msg}</p>}
         </div>
+
+        <div className="card p-6">
+          <h2 className="text-lg">App</h2>
+          <p className="mt-1 text-sm text-muted">
+            Plannery · Build {__BUILD__}
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Ende-zu-Ende verschlüsselt · schützt deine Inhalte vor Dritten und dem Anbieter. Schützt
+            nicht vor einem kompromittierten Gerät, Schadcode oder einer zu einfachen Passphrase.
+          </p>
+        </div>
       </div>
     </Page>
   )
