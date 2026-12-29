@@ -11,6 +11,8 @@ import { decryptValue, encryptValue, getMaster, isEncrypted } from './crypto'
 const PLAINTEXT: Record<string, string[]> = {
   plannerEntries: ['date', 'done'],
   goals: ['done', 'due'],
+  habits: ['icon', 'order'],
+  habitLog: ['date', 'habitId'],
   diaryEntries: ['date', 'mood'],
   moneyTx: ['type', 'category', 'date'],
   budgets: ['category'],

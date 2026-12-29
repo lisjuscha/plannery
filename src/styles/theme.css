@@ -183,6 +183,11 @@
   to { transform: scale(0.55); }
 }
 
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8) translateY(0); }
+  50% { opacity: 1; transform: scale(1.15) translateY(-2px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *:not(.breath-anim) {
     animation: none !important;

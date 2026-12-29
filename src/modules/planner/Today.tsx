@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/toast'
 import { formatLong, todayKey } from '@/lib/date'
 import { useAuth } from '@/auth/AuthProvider'
 import { AFFIRMATIONS } from '@/content/affirmations'
+import { Habits } from './HabitsCard'
 import type { Goal, PlannerTask } from './types'
 
 export function Today() {
@@ -50,6 +51,7 @@ export function Today() {
         ))}
       </div>
 
+      <Habits />
       <Tasks />
       <Goals />
     </section>

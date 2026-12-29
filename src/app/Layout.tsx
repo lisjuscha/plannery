@@ -4,6 +4,7 @@ import { Nav } from './Nav'
 import { useTheme } from './theme'
 import { useAuth } from '@/auth/AuthProvider'
 import { Toaster } from '@/components/ui/toast'
+import { UpdatePrompt } from './UpdatePrompt'
 
 export function Layout() {
   const { isDark, setMode } = useTheme()
@@ -38,6 +39,7 @@ export function Layout() {
 
       <Nav />
       <Toaster />
+      <UpdatePrompt />
     </div>
   )
 }
