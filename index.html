@@ -16,7 +16,7 @@
           var m = localStorage.getItem('plannery:mode') || 'system'
           var dark = m === 'dark' || (m !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
           if (dark) document.documentElement.classList.add('dark')
-          document.documentElement.setAttribute('data-palette', localStorage.getItem('plannery:palette') || 'cream')
+          document.documentElement.setAttribute('data-palette', localStorage.getItem('plannery:palette') || 'sandsky')
         } catch (e) {}
       })()
     </script>

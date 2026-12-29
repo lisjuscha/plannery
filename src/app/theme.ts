@@ -11,11 +11,11 @@ export interface Palette {
 
 /** Selectable colour palettes (token values live in styles/theme.css). */
 export const PALETTES: Palette[] = [
-  { id: 'cream', name: 'Creme', nameEn: 'Cream', swatch: '#A88B6E' },
-  { id: 'rose', name: 'Rosé', nameEn: 'Rosé', swatch: '#C0788C' },
-  { id: 'sage', name: 'Salbei', nameEn: 'Sage', swatch: '#769478' },
-  { id: 'lavender', name: 'Lavendel', nameEn: 'Lavender', swatch: '#8A7ABE' },
-  { id: 'ocean', name: 'Ozean', nameEn: 'Ocean', swatch: '#5A8EA6' },
+  { id: 'sandsky', name: 'Sand & Himmel', nameEn: 'Sand & Sky', swatch: '#648EC0' },
+  { id: 'cerulean', name: 'Cerulean', nameEn: 'Cerulean', swatch: '#5E82AE' },
+  { id: 'rosecafe', name: 'Rosé Café', nameEn: 'Rosé Café', swatch: '#B46C72' },
+  { id: 'blueberry', name: 'Blaubeere', nameEn: 'Blueberry', swatch: '#5C6B8A' },
+  { id: 'orchard', name: 'Orchard', nameEn: 'Orchard', swatch: '#6F7A5A' },
 ]
 
 const MODE_KEY = 'plannery:mode'
@@ -32,7 +32,7 @@ let mode: Mode = ((): Mode => {
   const v = window.localStorage.getItem(MODE_KEY)
   return v === 'light' || v === 'dark' || v === 'system' ? v : 'system'
 })()
-let palette = window.localStorage.getItem(PALETTE_KEY) || 'cream'
+let palette = window.localStorage.getItem(PALETTE_KEY) || 'sandsky'
 
 let listeners: Array<() => void> = []
 const emit = () => listeners.forEach((l) => l())
