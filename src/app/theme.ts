@@ -18,8 +18,8 @@ export interface ScriptFont {
   family: string
 }
 export const SCRIPT_FONTS: ScriptFont[] = [
-  { id: 'pinyon', name: 'Pinyon', family: '"Pinyon Script", cursive' },
-  { id: 'dancing', name: 'Dancing', family: '"Dancing Script", cursive' },
+  { id: 'bodoni', name: 'Bodoni', family: '"Bodoni 72 Smallcaps", "Bodoni 72", "Bodoni Moda", Didot, serif' },
+  { id: 'optima', name: 'Optima', family: 'Optima, "Optima nova", Candara, "Gill Sans", "Segoe UI", sans-serif' },
 ]
 function fontFamily(id: string): string {
   return (SCRIPT_FONTS.find((f) => f.id === id) ?? SCRIPT_FONTS[0]).family
@@ -52,7 +52,7 @@ let mode: Mode = ((): Mode => {
   return v === 'light' || v === 'dark' || v === 'system' ? v : 'system'
 })()
 let palette = window.localStorage.getItem(PALETTE_KEY) || 'sandsky'
-let scriptFont = window.localStorage.getItem(FONT_KEY) || 'pinyon'
+let scriptFont = window.localStorage.getItem(FONT_KEY) || 'bodoni'
 
 let listeners: Array<() => void> = []
 const emit = () => listeners.forEach((l) => l())

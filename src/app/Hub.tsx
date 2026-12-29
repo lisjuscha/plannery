@@ -24,7 +24,7 @@ export function Hub() {
             </div>
             <div className="flex items-center gap-3 p-4">
               <m.icon className="h-6 w-6 shrink-0 text-accent" strokeWidth={1.75} />
-              <span className="text-sm font-medium">{t(m.label, m.labelEn)}</span>
+              <span className="font-script text-base">{t(m.label, m.labelEn)}</span>
             </div>
           </Link>
         ))}

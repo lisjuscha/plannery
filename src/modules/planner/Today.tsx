@@ -47,7 +47,7 @@ export function Today() {
 
       <div className="card mt-5 flex items-center gap-3 p-5">
         <div className="flex-1">
-          <p className="font-serif text-lg italic">{current.text}</p>
+          <p className="text-lg italic">{current.text}</p>
           {current.ref && <p className="mt-1 text-xs text-muted">{current.ref}</p>}
         </div>
         <button

@@ -383,7 +383,7 @@ function AppearanceCard() {
         ))}
       </div>
 
-      <p className="mb-2 mt-4 text-sm text-muted">{t('Deko-Schrift', 'Decorative font')}</p>
+      <p className="mb-2 mt-4 text-sm text-muted">{t('Überschriften-Schrift', 'Heading font')}</p>
       <div className="flex flex-wrap gap-2">
         {SCRIPT_FONTS.map((f) => (
           <button
