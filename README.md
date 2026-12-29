@@ -17,6 +17,14 @@ Content is **end-to-end encrypted in the browser** (AES-GCM; the key is derived 
 
 The passphrase and keys never leave your device. If you forget your passphrase, you recover with your one-time **recovery key**. Lose both and the encrypted content is unrecoverable — by design (that is what makes it unreadable to anyone else, including Google).
 
+### What it protects — and what it does not
+Protects against: the hosting provider / database reading your content, other signed-in users, and anyone who gains read access to the stored data. It does **not** protect against: a compromised device, malicious code running in the page (XSS), a weak or guessed passphrase, or someone watching your screen. Structural fields (dates, categories, types) and metadata (that entries exist, timestamps, your email) stay visible so the app can function.
+
+### Backup & format compatibility
+- Encrypted-field format is versioned (marker `E1`); the key-wrapping format is versioned (`v2`, with a reader for the earlier parameter-less form).
+- The JSON backup file carries `app`, `version` and `exportedAt`. **From the first deployment on, all previously produced backup versions remain importable** — new readers are added, old ones are kept. Newer/unknown versions are rejected with a clear message.
+- Backup files contain the already-encrypted content, so they are only readable with your key.
+
 ## Tech
 Vite · React · TypeScript · Tailwind CSS · React Router (HashRouter) · Firebase (email-link Auth + Firestore, offline-first) · vite-plugin-pwa. Deployed via GitHub Actions to GitHub Pages.
 

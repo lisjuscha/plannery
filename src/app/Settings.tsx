@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
-import { exportBackup, importBackup } from '@/data/backup'
+import { exportBackup, parseBackup, applyBackup, type ParsedBackup } from '@/data/backup'
 import { TOGGLEABLE_MODULES } from './navItems'
 import { isEnabled, setModule, useModulePrefs } from './modulePrefs'
 import { useCrypto } from '@/crypto/CryptoProvider'
@@ -16,6 +16,7 @@ export function Settings() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<ParsedBackup | null>(null)
 
   async function onExport() {
     if (!user) return
@@ -30,18 +31,30 @@ export function Settings() {
     }
   }
 
-  async function onImport(e: React.ChangeEvent<HTMLInputElement>) {
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
-    if (!file || !user) return
+    if (fileRef.current) fileRef.current.value = ''
+    if (!file) return
+    setMsg(null)
+    try {
+      setPending(parseBackup(await file.text()))
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : 'Datei ungültig')
+    }
+  }
+
+  async function confirmImport() {
+    if (!pending || !user) return
     setBusy(true)
     try {
-      const count = await importBackup(user.uid, await file.text())
-      setMsg(`${count} Einträge importiert.`)
+      await exportBackup(user.uid) // Sicherung der aktuellen Daten VOR dem Überschreiben
+      const n = await applyBackup(user.uid, pending.file)
+      setMsg(`${n} Einträge importiert. Deine vorherigen Daten wurden zuvor als Sicherung heruntergeladen.`)
+      setPending(null)
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'Import fehlgeschlagen')
     } finally {
       setBusy(false)
-      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -114,8 +127,26 @@ export function Settings() {
           <button className="btn-ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
             <Upload className="h-4 w-4" /> Aus Datei importieren
           </button>
-          <input ref={fileRef} type="file" accept="application/json" hidden onChange={onImport} />
+          <input ref={fileRef} type="file" accept="application/json" hidden onChange={onFile} />
         </div>
+        {pending && (
+          <div className="rounded-xl border border-line bg-surface p-4">
+            <p className="text-sm font-medium">Import bestätigen</p>
+            <p className="mt-1 text-sm text-muted">
+              {pending.total} Einträge aus der Datei
+              {Object.keys(pending.counts).length > 0 && ` (${Object.entries(pending.counts).map(([k, n]) => `${k}: ${n}`).join(', ')})`}.
+              Gleiche Einträge werden überschrieben. <span className="text-ink">Vorher wird deine aktuelle Sicherung automatisch heruntergeladen.</span>
+            </p>
+            <div className="mt-3 flex gap-2">
+              <button className="btn-primary" onClick={confirmImport} disabled={busy}>
+                {busy ? 'Importiere…' : 'Importieren'}
+              </button>
+              <button className="btn-ghost" onClick={() => setPending(null)} disabled={busy}>
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        )}
         {msg && <p className="text-sm text-accent">{msg}</p>}
         </div>
 
