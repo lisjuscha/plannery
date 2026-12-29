@@ -8,7 +8,9 @@
  */
 
 const PBKDF2_ITERATIONS = 600_000
-const MARKER = '\u0001E1\u0001' // Präfix für verschlüsselte Feldwerte
+const MIN_ITERATIONS = 100_000
+const MAX_ITERATIONS = 10_000_000
+const MARKER = '\u0001E1\u0001' // Präfix für verschlüsselte Feldwerte (Feld-Format v1)
 
 const te = new TextEncoder()
 const td = new TextDecoder()
@@ -28,6 +30,11 @@ function fromB64(b64: string): Uint8Array {
 }
 
 export interface Wrapped {
+  /** Format-Version des gewickelten Schlüssels (2 = mit gespeicherten KDF-Parametern). */
+  v?: number
+  kdf?: string
+  hash?: string
+  iter?: number
   salt: string
   iv: string
   ct: string
@@ -49,10 +56,16 @@ export function generateRecoveryKey(): string {
   return s
 }
 
-async function deriveKEK(secret: string, salt: Uint8Array): Promise<CryptoKey> {
-  const base = await crypto.subtle.importKey('raw', te.encode(secret) as BufferSource, 'PBKDF2', false, ['deriveKey'])
+async function deriveKEK(
+  secret: string,
+  salt: Uint8Array,
+  iterations: number,
+  hash: string,
+): Promise<CryptoKey> {
+  // NFC-Normalisierung → gleiche Passphrase ergibt auf jedem Gerät denselben Schlüssel.
+  const base = await crypto.subtle.importKey('raw', te.encode(secret.normalize('NFC')) as BufferSource, 'PBKDF2', false, ['deriveKey'])
   return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: salt as BufferSource, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: salt as BufferSource, iterations, hash },
     base,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -67,16 +80,22 @@ export async function generateMasterKey(): Promise<CryptoKey> {
 /** Master-Key mit einem Geheimnis (Passphrase/Recovery-Key) umwickeln. */
 export async function wrapMaster(master: CryptoKey, secret: string): Promise<Wrapped> {
   const salt = randomSalt()
-  const kek = await deriveKEK(secret, salt)
+  const kek = await deriveKEK(secret, salt, PBKDF2_ITERATIONS, 'SHA-256')
   const raw = await crypto.subtle.exportKey('raw', master)
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv as BufferSource }, kek, raw)
-  return { salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) }
+  return { v: 2, kdf: 'PBKDF2', hash: 'SHA-256', iter: PBKDF2_ITERATIONS, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) }
 }
 
 /** Master-Key mit einem Geheimnis auswickeln. Wirft bei falschem Geheimnis. */
 export async function unwrapMaster(wrapped: Wrapped, secret: string): Promise<CryptoKey> {
-  const kek = await deriveKEK(secret, fromB64(wrapped.salt))
+  // Parameter mit Defaults fürs Altformat (ohne gespeicherte Parameter) + Clamp gegen Manipulation.
+  const iter = wrapped.iter ?? PBKDF2_ITERATIONS
+  const hash = wrapped.hash ?? 'SHA-256'
+  if (!Number.isFinite(iter) || iter < MIN_ITERATIONS || iter > MAX_ITERATIONS) {
+    throw new Error('Ungültige Schlüsselparameter')
+  }
+  const kek = await deriveKEK(secret, fromB64(wrapped.salt), iter, hash)
   const raw = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: fromB64(wrapped.iv) as BufferSource },
     kek,

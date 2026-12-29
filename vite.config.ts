@@ -21,6 +21,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/favicon.svg'],
       manifest: {
+        id: base,
         name: 'Plannery Atelier',
         short_name: 'Plannery',
         description: 'Dein ästhetischer digitaler All-in-one-Planner.',
