@@ -6,63 +6,63 @@
     <title>Plannery · Typo-Vorschau</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Web-Fallbacks: Bodoni Moda / Playfair (für Bodoni), Spectral (nur Vergleich). Optima kommt vom System (iPhone/Mac). -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Playfair+Display:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
-        --display: 'Bodoni 72 Smallcaps', 'Bodoni 72', 'Bodoni Moda', 'Playfair Display', Didot, serif;
-        --body: Optima, 'Optima nova', Candara, 'Gill Sans', 'Segoe UI', system-ui, sans-serif;
+        --body: Inter, system-ui, sans-serif;
+        --bodoni: 'Bodoni 72 Smallcaps', 'Bodoni 72', 'Bodoni Moda', Didot, serif;
+        --optima: Optima, 'Optima nova', Candara, 'Gill Sans', 'Segoe UI', sans-serif;
       }
       * { box-sizing: border-box; margin: 0; }
       body { font-family: var(--body); background: #ece9e4; color: #2c2824; padding: 24px 16px 64px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-      .wrap { max-width: 760px; margin: 0 auto; }
-      h1.page { font-size: 20px; font-family: var(--body); font-weight: 600; margin-bottom: 4px; }
+      .wrap { max-width: 900px; margin: 0 auto; }
+      h1.page { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
       .sub { color: #8a8178; font-size: 13px; margin-bottom: 20px; }
+      .colhead { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #8a8178; margin: 18px 0 8px; }
 
       .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-      @media (max-width: 620px) { .pair { grid-template-columns: 1fr; } }
+      @media (max-width: 680px) { .pair { grid-template-columns: 1fr; } }
 
       .mock { border-radius: 20px; padding: 20px; border: 1px solid rgba(0,0,0,.06); }
       .mock.light { background: #f4f1ec; color: #2c2824; }
       .mock.dark  { background: #16181c; color: #ececef; }
       .modelbl { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .55; margin-bottom: 14px; }
 
-      /* the type roles */
-      .label { font-family: var(--body); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
-      .hero  { font-family: var(--display); font-size: 40px; line-height: 1.05; letter-spacing: .01em; margin-top: 4px; }
-      .date  { font-family: var(--body); font-size: 14px; opacity: .7; margin-top: 2px; }
-      .pagetitle { font-family: var(--display); font-size: 32px; line-height: 1.1; margin: 18px 0 2px; }
+      .label { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+      .hero  { font-size: 38px; line-height: 1.06; letter-spacing: .01em; margin-top: 4px; }
+      .date  { font-size: 14px; opacity: .7; margin-top: 2px; }
+      .pagetitle { font-size: 30px; line-height: 1.1; margin: 18px 0 2px; }
+      /* heading font is set per column */
+      .bodoni .hero, .bodoni .pagetitle { font-family: var(--bodoni); }
+      .optima .hero, .optima .pagetitle { font-family: var(--optima); }
 
       .card { margin-top: 16px; border-radius: 14px; padding: 14px 16px; }
       .light .card { background: #fff; border: 1px solid #e7e1d8; }
       .dark .card { background: #20232a; border: 1px solid #333842; }
-      .affirm { font-family: var(--body); font-size: 17px; }
-      .cardtitle { font-family: var(--body); font-weight: 600; font-size: 16px; }
-      .small { font-family: var(--body); font-size: 13px; opacity: .72; margin-top: 3px; }
-
+      .affirm { font-size: 17px; }
+      .cardtitle { font-weight: 600; font-size: 16px; }
+      .small { font-size: 13px; opacity: .72; margin-top: 3px; }
       .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
       .tile { border-radius: 12px; padding: 12px; }
       .light .tile { background: #fff; border: 1px solid #e7e1d8; }
       .dark .tile { background: #20232a; border: 1px solid #333842; }
       .tile .label { display: block; }
-      .tile .name { font-family: var(--body); font-weight: 600; font-size: 15px; margin-top: 8px; }
-
-      .legend { margin-top: 26px; font-size: 14px; line-height: 1.7; }
-      .legend b { font-family: var(--display); font-weight: 500; font-size: 17px; }
-      .note { margin-top: 10px; font-size: 12px; color: #8a8178; }
+      .tile .name { font-weight: 600; font-size: 15px; margin-top: 8px; }
+      .note { margin-top: 22px; font-size: 12px; color: #8a8178; line-height: 1.6; }
     </style>
   </head>
   <body>
     <div class="wrap">
       <h1 class="page">Plannery · Typo-Vorschau</h1>
-      <p class="sub">Große Überschriften = Bodoni 72 Smallcaps · alles andere = Optima. Auf dem iPhone rendern beide original.</p>
+      <p class="sub">Fließtext/kleine Texte = Inter (wie gehabt). Große Überschriften links in Bodoni 72 Smallcaps, rechts in Optima — zum Vergleich. Am iPhone öffnen für die echten Schriften.</p>
 
+      <div class="colhead">Überschrift: Bodoni 72 Smallcaps &nbsp;·&nbsp; vs. &nbsp; Optima</div>
       <div class="pair">
-        <div class="mock light">
-          <div class="modelbl">Light</div>
+        <div class="mock light bodoni">
+          <div class="modelbl">Bodoni · Light</div>
           <div class="label">one step at a time</div>
           <div class="hero">Guten Morgen, Lisa</div>
           <div class="date">Dienstag, 30. Dezember 2026</div>
@@ -75,8 +75,36 @@
           <div class="card"><div class="cardtitle">Tägliche Rituale</div><div class="small">3 von 5 heute geschafft</div></div>
         </div>
 
-        <div class="mock dark">
-          <div class="modelbl">Dark</div>
+        <div class="mock light optima">
+          <div class="modelbl">Optima · Light</div>
+          <div class="label">one step at a time</div>
+          <div class="hero">Guten Morgen, Lisa</div>
+          <div class="date">Dienstag, 30. Dezember 2026</div>
+          <div class="card"><div class="affirm">Ich darf heute langsam machen.</div></div>
+          <div class="pagetitle">Übersicht</div>
+          <div class="tiles">
+            <div class="tile"><span class="label">move &amp; nourish</span><div class="name">Wellness</div></div>
+            <div class="tile"><span class="label">pause &amp; breathe</span><div class="name">Reset</div></div>
+          </div>
+          <div class="card"><div class="cardtitle">Tägliche Rituale</div><div class="small">3 von 5 heute geschafft</div></div>
+        </div>
+
+        <div class="mock dark bodoni">
+          <div class="modelbl">Bodoni · Dark</div>
+          <div class="label">one step at a time</div>
+          <div class="hero">Guten Morgen, Lisa</div>
+          <div class="date">Dienstag, 30. Dezember 2026</div>
+          <div class="card"><div class="affirm">Ich darf heute langsam machen.</div></div>
+          <div class="pagetitle">Übersicht</div>
+          <div class="tiles">
+            <div class="tile"><span class="label">move &amp; nourish</span><div class="name">Wellness</div></div>
+            <div class="tile"><span class="label">pause &amp; breathe</span><div class="name">Reset</div></div>
+          </div>
+          <div class="card"><div class="cardtitle">Tägliche Rituale</div><div class="small">3 von 5 heute geschafft</div></div>
+        </div>
+
+        <div class="mock dark optima">
+          <div class="modelbl">Optima · Dark</div>
           <div class="label">one step at a time</div>
           <div class="hero">Guten Morgen, Lisa</div>
           <div class="date">Dienstag, 30. Dezember 2026</div>
@@ -90,11 +118,11 @@
         </div>
       </div>
 
-      <div class="legend">
-        <div><b>Bodoni 72 Smallcaps</b> — nur große Überschriften (Begrüßung, Seitentitel wie „Übersicht").</div>
-        <div style="font-family:var(--body)">Optima — Fließtext, Affirmationen, kleine Kachel-Texte, Kartentitel, Labels. Eine Textschrift für alles.</div>
-        <p class="note">Hinweis: Bodoni 72 Smallcaps &amp; Optima sind Apple-Systemschriften. Auf iPhone/Mac siehst du sie original; auf anderen Geräten fällt die Überschrift auf „Bodoni Moda" und der Text auf eine System-Sans zurück.</p>
-      </div>
+      <p class="note">
+        Fließtext, Affirmationen, kleine Kachel-Texte, Kartentitel und Labels sind überall <b>Inter</b>.
+        Nur die großen Überschriften (Begrüßung, Seitentitel „Übersicht") tragen die Design-Schrift.
+        Bodoni 72 Smallcaps &amp; Optima sind Apple-Systemschriften — am iPhone/Mac original, sonst Fallback (Bodoni → „Bodoni Moda", Optima → System-Sans).
+      </p>
     </div>
   </body>
 </html>
