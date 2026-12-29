@@ -1,6 +1,15 @@
 import type { BaseDoc } from '@/data/firestore'
+import type { MoveDef } from './sequence'
 
 export type ResetKind = 'atmen' | 'dehnen' | 'qigong'
+
+/** Vom Nutzer gebaute, gespeicherte Routine (Dehnen/Qigong). */
+export interface SavedRoutine extends BaseDoc {
+  name: string
+  description?: string
+  kind: ResetKind
+  moves: MoveDef[]
+}
 
 /** Eine abgeschlossene Reset-Session (für Verlauf & Streak). */
 export interface ResetSession extends BaseDoc {
