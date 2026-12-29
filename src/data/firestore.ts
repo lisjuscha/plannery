@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '@/firebase'
 import { useAuth } from '@/auth/AuthProvider'
+import { decryptDoc, encryptDoc } from '@/crypto/fieldConfig'
 
 export interface BaseDoc {
   id: string
@@ -51,8 +52,18 @@ export function useCollection<T extends BaseDoc>(
     const unsub = onSnapshot(
       q,
       (snap) => {
-        setData(snap.docs.map((d) => ({ id: d.id, ...(d.data() as object) })) as T[])
-        setLoading(false)
+        // Felder clientseitig entschlüsseln, dann setzen.
+        Promise.all(
+          snap.docs.map(async (d) => ({ id: d.id, ...(await decryptDoc(d.data() as Record<string, unknown>)) })),
+        )
+          .then((rows) => {
+            setData(rows as T[])
+            setLoading(false)
+          })
+          .catch((err) => {
+            console.error('Entschlüsselungsfehler', name, err)
+            setLoading(false)
+          })
       },
       (err) => {
         console.error('Firestore-Abo-Fehler', name, err)
@@ -68,7 +79,8 @@ export function useCollection<T extends BaseDoc>(
 
 export async function createItem<T extends object>(uid: string, name: string, data: T) {
   const ref = doc(colRef(uid, name))
-  await setDoc(ref, { ...data, createdAt: Date.now(), updatedAt: serverTimestamp() })
+  const enc = await encryptDoc(name, data as Record<string, unknown>)
+  await setDoc(ref, { ...enc, createdAt: Date.now(), updatedAt: serverTimestamp() })
   return ref.id
 }
 
@@ -78,7 +90,8 @@ export async function updateItem<T extends object>(
   id: string,
   patch: Partial<T>,
 ) {
-  await updateDoc(doc(colRef(uid, name), id), { ...patch, updatedAt: serverTimestamp() })
+  const enc = await encryptDoc(name, patch as Record<string, unknown>)
+  await updateDoc(doc(colRef(uid, name), id), { ...enc, updatedAt: serverTimestamp() })
 }
 
 export async function removeItem(uid: string, name: string, id: string) {

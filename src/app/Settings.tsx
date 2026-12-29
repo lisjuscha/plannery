@@ -5,11 +5,14 @@ import { useAuth } from '@/auth/AuthProvider'
 import { exportBackup, importBackup } from '@/data/backup'
 import { TOGGLEABLE_MODULES } from './navItems'
 import { isEnabled, setModule, useModulePrefs } from './modulePrefs'
+import { useCrypto } from '@/crypto/CryptoProvider'
+import { Lock } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
 export function Settings() {
   const { user } = useAuth()
   const prefs = useModulePrefs()
+  const { lock } = useCrypto()
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -82,12 +85,26 @@ export function Settings() {
           </ul>
         </div>
 
+        <div className="card p-6">
+          <h2 className="flex items-center gap-2 text-lg">
+            <Lock className="h-5 w-5 text-accent" /> Verschlüsselung
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            Deine Inhalte sind Ende-zu-Ende verschlüsselt — nur mit deiner Passphrase lesbar, auch
+            für Google nicht. „Sperren" verlangt die Passphrase beim nächsten Öffnen neu.
+          </p>
+          <button className="btn-ghost mt-3" onClick={() => lock()}>
+            <Lock className="h-4 w-4" /> Dieses Gerät sperren
+          </button>
+        </div>
+
         <div className="card space-y-4 p-6">
         <div>
           <h2 className="text-lg">Backup</h2>
           <p className="mt-1 text-sm text-muted">
             Deine Daten liegen automatisch in der Cloud und kommen nach Login auf jedem Gerät
-            zurück. Zusätzlich kannst du sie als Datei sichern.
+            zurück. Die Datei-Sicherung enthält die verschlüsselten Inhalte (nur mit deinem
+            Schlüssel lesbar).
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

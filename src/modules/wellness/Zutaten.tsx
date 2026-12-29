@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { orderBy } from 'firebase/firestore'
 import { Plus, Pencil, Trash2, Star, Carrot, Sparkles } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
@@ -10,7 +9,7 @@ import type { Ingredient, IngredientCategory } from './types'
 import { CATEGORIES, SEED_INGREDIENTS } from './ingredients'
 
 export function Zutaten() {
-  const { items, loading, add, update, remove } = useRepo<Ingredient>('ingredients', [orderBy('name', 'asc')])
+  const { items, loading, add, update, remove } = useRepo<Ingredient>('ingredients')
   const [editing, setEditing] = useState<Ingredient | null>(null)
   const [creating, setCreating] = useState(false)
   const [seeding, setSeeding] = useState(false)
@@ -27,7 +26,8 @@ export function Zutaten() {
     }
   }
 
-  const byCat = (c: IngredientCategory) => items.filter((i) => i.category === c)
+  const byCat = (c: IngredientCategory) =>
+    items.filter((i) => i.category === c).sort((a, b) => a.name.localeCompare(b.name))
   const close = () => {
     setCreating(false)
     setEditing(null)
