@@ -26,7 +26,7 @@ Protects against: the hosting provider / database reading your content, other si
 - Backup files contain the already-encrypted content, so they are only readable with your key.
 
 ## Tech
-Vite · React · TypeScript · Tailwind CSS · React Router (HashRouter) · Firebase (email-link Auth + Firestore, offline-first) · vite-plugin-pwa. Deployed via GitHub Actions to GitHub Pages.
+Vite · React · TypeScript · Tailwind CSS · React Router (HashRouter) · Firebase (email + password Auth + Firestore, offline-first) · vite-plugin-pwa. Deployed via GitHub Actions to GitHub Pages.
 
 ## Local development
 ```bash
@@ -37,7 +37,9 @@ npm run dev
 Without a `.env`, the app still starts and shows a setup screen.
 
 ## Deployment
-Pushing to `main` builds and deploys automatically via GitHub Actions. The Firebase web config is provided through repository secrets (`VITE_FB_*`). The GitHub Pages domain must be added under Firebase → Authentication → Authorized domains for email-link sign-in to work.
+Pushing to `main` builds and deploys automatically via GitHub Actions. The Firebase web config is provided through repository secrets (`VITE_FB_*`). Enable **Email/Password** under Firebase → Authentication → Sign-in method, and add the GitHub Pages domain under Firebase → Authentication → Authorized domains.
+
+Auth model: one **master password** per user. The client derives two independent values from it — a Firebase sign-in secret (salt = email) and the local encryption key (separate salt) — so the provider only ever sees the sign-in secret, never the encryption key (Bitwarden-style). No Firebase Dynamic Links / email-link / Cordova are used.
 
 ## Install on your phone
 Open the site in Safari (iOS) or Chrome (Android) → Share → **Add to Home Screen**. It then runs like a native app and works offline.
