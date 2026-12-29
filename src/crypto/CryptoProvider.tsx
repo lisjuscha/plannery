@@ -13,7 +13,7 @@ import {
 } from './crypto'
 import { clearMaster, loadMaster, saveMaster } from './store'
 
-type Status = 'loading' | 'setup' | 'locked' | 'unlocked'
+type Status = 'loading' | 'setup' | 'locked' | 'unlocking' | 'unlocked'
 
 interface CryptoMeta {
   v: number
@@ -31,6 +31,12 @@ interface CryptoState {
 }
 
 const Ctx = createContext<CryptoState | null>(null)
+
+/** Vom Login-Screen gesetztes Master-Passwort für automatisches Entsperren nach dem Anmelden. */
+let pendingSecret: string | null = null
+export function setPendingSecret(s: string | null) {
+  pendingSecret = s
+}
 
 function metaRef(uid: string) {
   return doc(db!, 'users', uid, 'settings', 'app')
@@ -77,7 +83,27 @@ export function CryptoProvider({ children }: { children: ReactNode }) {
       }
       const meta = await readMeta(user.uid).catch(() => null)
       if (cancelled) return
-      setStatus(meta ? 'locked' : 'setup')
+      if (!meta) {
+        setStatus('setup')
+        return
+      }
+      // Direkt nach dem Login: mit dem eingegebenen Master-Passwort automatisch entsperren.
+      if (pendingSecret) {
+        const secret = pendingSecret
+        pendingSecret = null
+        setStatus('unlocking')
+        try {
+          const m = await unwrapMaster(meta.pass, secret)
+          if (cancelled) return
+          setMaster(m)
+          await saveMaster(user.uid, m)
+          setStatus('unlocked')
+          return
+        } catch {
+          /* fällt unten auf 'locked' zurück */
+        }
+      }
+      if (!cancelled) setStatus('locked')
     })()
     return () => {
       cancelled = true

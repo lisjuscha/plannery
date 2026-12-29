@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   decryptValue,
+  deriveAuthSecret,
   encryptValue,
   generateMasterKey,
   generateRecoveryKey,
@@ -95,5 +96,15 @@ describe('Master-Key wrap/unwrap (PBKDF2)', () => {
     const salts = new Set<string>()
     for (let i = 0; i < 8; i++) salts.add((await wrapMaster(master, 'pw')).salt)
     expect(salts.size).toBe(8)
+  })
+})
+
+describe('Login-Geheimnis aus Master-Passwort', () => {
+  it('deterministisch, passwort- und e-mail-abhängig, e-mail case-insensitiv', async () => {
+    const a = await deriveAuthSecret('me@x.de', 'pw1')
+    expect(await deriveAuthSecret('me@x.de', 'pw1')).toBe(a)
+    expect(await deriveAuthSecret('ME@X.DE', 'pw1')).toBe(a)
+    expect(await deriveAuthSecret('me@x.de', 'pw2')).not.toBe(a)
+    expect(await deriveAuthSecret('other@x.de', 'pw1')).not.toBe(a)
   })
 })

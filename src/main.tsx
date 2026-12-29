@@ -1,9 +1,8 @@
 import ReactDOM from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
-import { AuthGate } from './auth/AuthGate'
 import { CryptoProvider } from './crypto/CryptoProvider'
-import { CryptoGate } from './crypto/CryptoGate'
+import { AccountGate } from './app/AccountGate'
 import { ErrorBoundary } from './app/ErrorBoundary'
 import { router } from './app/router'
 import './styles/theme.css'
@@ -20,13 +19,11 @@ if (navigator.storage?.persist) {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <ErrorBoundary>
     <AuthProvider>
-      <AuthGate>
-        <CryptoProvider>
-          <CryptoGate>
-            <RouterProvider router={router} />
-          </CryptoGate>
-        </CryptoProvider>
-      </AuthGate>
+      <CryptoProvider>
+        <AccountGate>
+          <RouterProvider router={router} />
+        </AccountGate>
+      </CryptoProvider>
     </AuthProvider>
   </ErrorBoundary>,
 )

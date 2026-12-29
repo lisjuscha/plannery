@@ -76,6 +76,23 @@ export async function generateMasterKey(): Promise<CryptoKey> {
   return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
 }
 
+/**
+ * Leitet aus dem Master-Passwort das Firebase-Login-Geheimnis ab (Bitwarden-Prinzip):
+ * ein eigener, vom Verschlüsselungs-Schlüssel getrennter KDF-Zweig (Salt = E-Mail).
+ * Firebase/Google sieht nur dieses Login-Geheimnis, nie den Verschlüsselungs-Schlüssel.
+ * Deterministisch aus E-Mail + Master-Passwort → kein gespeicherter Salt nötig.
+ */
+export async function deriveAuthSecret(email: string, masterPassword: string): Promise<string> {
+  const salt = te.encode('plannery-auth:' + email.trim().toLowerCase())
+  const base = await crypto.subtle.importKey('raw', te.encode(masterPassword.normalize('NFC')) as BufferSource, 'PBKDF2', false, ['deriveBits'])
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: salt as BufferSource, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    base,
+    256,
+  )
+  return toB64(new Uint8Array(bits))
+}
+
 /** Master-Key mit einem Geheimnis (Passphrase/Recovery-Key) umwickeln.
  *  Neue Wraps verwenden die NFC-normalisierte Passphrase. */
 export async function wrapMaster(master: CryptoKey, secret: string): Promise<Wrapped> {
