@@ -1,37 +1,35 @@
-# Plannery Atelier
+# Plannery
 
-Ein ästhetischer digitaler All-in-one-Planner als installierbare **PWA** — gehostet auf GitHub Pages, kostenlos, mit Cloud-Backup über Firebase (Free-Tier).
+A **private, end-to-end encrypted** all-in-one life planner — a personal Progressive Web App, hosted for free on GitHub Pages, with data synced via Firebase.
 
-Module: **Heute**-Dashboard · Closet · Content · Wellness · Money · Mini-Reset · Diary.
-Jede Nutzerin meldet sich mit ihrer E-Mail an und hat ihre eigenen, privaten Daten.
+> This is a personal project for private use (me and a few friends), **not** a public product or service. Every user signs in with their own email and has their own separate, encrypted data.
+
+## Modules
+- **Today** — daily tasks, goals, rotating affirmation, module tiles
+- **Wellness** — nutrition tracker (calories/macros/water), weekly meal plan, ingredient database, recipes + rule-based recipe generator, workouts, shopping list
+- **Reset** — guided breathing (breath circle), qigong, stretching, your own custom routines, streak/history
+- **Diary** — entries with mood and rotating journal prompts
+- **Money** — monthly overview with spending donut, category budgets, savings goals, investments with live prices, contracts with cancellation deadlines, upcoming dates + `.ics` export
+- **Closet** — clothing items with photos, outfits, outfit calendar
+
+## Privacy & encryption
+Content is **end-to-end encrypted in the browser** (AES-GCM; the key is derived from your passphrase and wrapped with a recovery key via PBKDF2). Firebase/Google only ever stores ciphertext. A few structural fields (dates, categories, types) stay readable so the app can sort, group and chart without decrypting server-side.
+
+The passphrase and keys never leave your device. If you forget your passphrase, you recover with your one-time **recovery key**. Lose both and the encrypted content is unrecoverable — by design (that is what makes it unreadable to anyone else, including Google).
 
 ## Tech
-Vite · React · TypeScript · Tailwind CSS · React Router (HashRouter) · Firebase (Auth + Firestore, offline-first) · vite-plugin-pwa.
+Vite · React · TypeScript · Tailwind CSS · React Router (HashRouter) · Firebase (email-link Auth + Firestore, offline-first) · vite-plugin-pwa. Deployed via GitHub Actions to GitHub Pages.
 
-## Lokal starten
+## Local development
 ```bash
 npm install
-cp .env.example .env   # Firebase-Werte eintragen (siehe unten)
+cp .env.example .env   # fill in your Firebase web config
 npm run dev
 ```
-Ohne `.env`-Werte startet die App trotzdem und zeigt einen Setup-Screen.
+Without a `.env`, the app still starts and shows a setup screen.
 
-## Firebase einrichten (einmalig, gratis, ohne Kreditkarte)
-1. Projekt anlegen auf https://console.firebase.google.com
-2. **Authentication → Sign-in method → E-Mail/Passwort → „E-Mail-Link (passwortlos)" aktivieren.**
-3. **Firestore Database** anlegen (Production-Modus).
-4. Regeln aus `firestore.rules` übernehmen und veröffentlichen.
-5. **Projekteinstellungen → Deine Apps → Web-App** registrieren, Config-Werte nach `.env` kopieren.
-6. **Authentication → Settings → Authorized domains:** `localhost` und `<user>.github.io` hinzufügen.
+## Deployment
+Pushing to `main` builds and deploys automatically via GitHub Actions. The Firebase web config is provided through repository secrets (`VITE_FB_*`). The GitHub Pages domain must be added under Firebase → Authentication → Authorized domains for email-link sign-in to work.
 
-## Deploy auf GitHub Pages
-1. Repo auf GitHub anlegen (public) und pushen.
-2. **Settings → Pages → Source: GitHub Actions.**
-3. Die sechs `VITE_FB_*`-Werte als **Repository Secrets** hinterlegen (Settings → Secrets → Actions).
-4. Push auf `main` → Workflow baut & deployt automatisch nach `https://<user>.github.io/plannery/`.
-
-## Backup
-Daten liegen automatisch in Firestore und kommen nach Login auf jedem Gerät zurück — auch nach „Browserdaten löschen". Zusätzlich: **Einstellungen → Backup** erlaubt Export/Import als JSON-Datei.
-
-## Bewusst weggelassen
-AI-Assistentin, E-Books, Billing/Paywall, rechtliche Seiten.
+## Install on your phone
+Open the site in Safari (iOS) or Chrome (Android) → Share → **Add to Home Screen**. It then runs like a native app and works offline.
