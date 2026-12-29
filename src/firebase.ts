@@ -29,6 +29,7 @@ let dbInstance: Firestore | null = null
 if (firebaseConfigured) {
   app = initializeApp(cfg as Required<typeof cfg>)
   authInstance = getAuth(app)
+  authInstance.languageCode = 'de' // Login-Mails (Magic Link) auf Deutsch
   // Offline-first: lokaler Cache + Sync über mehrere Tabs.
   // ignoreUndefinedProperties: leere Optional-Felder (undefined) werden weggelassen
   // statt den Schreibvorgang abzulehnen.

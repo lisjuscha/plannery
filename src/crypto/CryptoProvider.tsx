@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { db } from '@/firebase'
 import { useAuth } from '@/auth/AuthProvider'
 import {
   generateMasterKey,
   generateRecoveryKey,
+  getMaster,
   setMaster,
   unwrapMaster,
   wrapMaster,
@@ -42,6 +43,23 @@ async function readMeta(uid: string): Promise<CryptoMeta | null> {
 export function CryptoProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const [status, setStatus] = useState<Status>('loading')
+  const channelRef = useRef<BroadcastChannel | null>(null)
+
+  // Sperren/Entsperren über alle Tabs synchronisieren.
+  useEffect(() => {
+    const ch = new BroadcastChannel('plannery-crypto')
+    ch.onmessage = (e) => {
+      if (e.data?.type === 'lock') {
+        setMaster(null)
+        setStatus('locked')
+      } else if (e.data?.type === 'unlock' && e.data.key) {
+        setMaster(e.data.key as CryptoKey)
+        setStatus('unlocked')
+      }
+    }
+    channelRef.current = ch
+    return () => ch.close()
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -82,6 +100,7 @@ export function CryptoProvider({ children }: { children: ReactNode }) {
     },
     finishSetup() {
       setStatus('unlocked')
+      channelRef.current?.postMessage({ type: 'unlock', key: getMaster() })
     },
     async unlock(passphrase) {
       if (!user) throw new Error('Nicht eingeloggt')
@@ -91,6 +110,7 @@ export function CryptoProvider({ children }: { children: ReactNode }) {
       setMaster(master)
       await saveMaster(user.uid, master)
       setStatus('unlocked')
+      channelRef.current?.postMessage({ type: 'unlock', key: master })
     },
     async recover(recoveryKey, newPassphrase) {
       if (!user) throw new Error('Nicht eingeloggt')
@@ -102,11 +122,13 @@ export function CryptoProvider({ children }: { children: ReactNode }) {
       setMaster(master)
       await saveMaster(user.uid, master)
       setStatus('unlocked')
+      channelRef.current?.postMessage({ type: 'unlock', key: master })
     },
     async lock() {
       if (user) await clearMaster(user.uid).catch(() => {})
       setMaster(null)
       setStatus('locked')
+      channelRef.current?.postMessage({ type: 'lock' })
     },
   }
 
