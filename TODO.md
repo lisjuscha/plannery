@@ -25,7 +25,7 @@ user-facing strings in German (see the i18n item below).
 - [ ] Set a **budget alert** on the Firebase/GCP project (safety net, Spark stays free).
 
 ## Nice to have
-- [ ] **Account deletion** flow (delete all `users/{uid}` data + the auth account).
+- [x] **Account deletion** flow (delete all `users/{uid}` data + the auth account). In Settings.
 - [ ] Security-rules tests against the **Firebase Local Emulator** in CI.
 
 ## Notes on repo structure (evaluated 2026-12-29)

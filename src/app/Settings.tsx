@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Upload, Lock } from 'lucide-react'
+import { Download, Upload, Lock, Trash2 } from 'lucide-react'
 import { Page } from '@/components/ui/Page'
 import { useAuth } from '@/auth/AuthProvider'
 import { useDisplayName } from './profile'
 import { useTheme, PALETTES, type Mode } from './theme'
 import { exportBackup, parseBackup, applyBackup, type ParsedBackup } from '@/data/backup'
+import { deleteAccount } from '@/data/account'
 import { TOGGLEABLE_MODULES } from './navItems'
 import { isEnabled, setModule, useModulePrefs } from './modulePrefs'
 import { useCrypto } from '@/crypto/CryptoProvider'
@@ -185,8 +186,93 @@ export function Settings() {
             )}
           </p>
         </div>
+
+        <DangerCard />
       </div>
     </Page>
+  )
+}
+
+function DangerCard() {
+  const t = useT()
+  const { user } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [confirm, setConfirm] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const word = t('LÖSCHEN', 'DELETE')
+
+  async function onDelete() {
+    if (!user) return
+    setBusy(true)
+    setMsg(null)
+    try {
+      await deleteAccount(user.uid)
+      // On success the auth state flips and the app returns to the sign-in screen.
+    } catch (err) {
+      const code = (err as { code?: string })?.code ?? ''
+      if (code.includes('requires-recent-login')) {
+        setMsg(
+          t(
+            'Deine Daten wurden gelöscht. Zum endgültigen Entfernen des Logins bitte abmelden, neu anmelden und direkt danach erneut auf „Konto löschen" tippen.',
+            'Your data has been deleted. To remove the sign-in itself, please sign out, sign in again, and tap “Delete account” once more right after.',
+          ),
+        )
+      } else {
+        setMsg(err instanceof Error ? err.message : t('Löschen fehlgeschlagen', 'Deletion failed'))
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="card border-red-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg text-red-500">
+        <Trash2 className="h-5 w-5" /> {t('Konto löschen', 'Delete account')}
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        {t(
+          'Löscht unwiderruflich alle deine Daten und dein Konto. Das lässt sich nicht rückgängig machen.',
+          'Permanently deletes all your data and your account. This cannot be undone.',
+        )}
+      </p>
+
+      {!open ? (
+        <button className="btn-ghost mt-3 text-red-500 hover:bg-red-50" onClick={() => setOpen(true)}>
+          <Trash2 className="h-4 w-4" /> {t('Konto löschen', 'Delete account')}
+        </button>
+      ) : (
+        <div className="mt-3 space-y-2">
+          <p className="text-sm">
+            {t('Tippe zum Bestätigen ', 'Type ')}
+            <span className="font-mono font-semibold">{word}</span>
+            {t(' ein:', ' to confirm:')}
+          </p>
+          <input
+            className="input"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          <div className="flex gap-2">
+            <button
+              className="flex items-center gap-2 rounded-xl bg-red-500 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              disabled={busy || confirm.trim().toUpperCase() !== word.toUpperCase()}
+              onClick={onDelete}
+            >
+              <Trash2 className="h-4 w-4" /> {busy ? t('Lösche…', 'Deleting…') : t('Endgültig löschen', 'Delete permanently')}
+            </button>
+            <button className="btn-ghost" onClick={() => { setOpen(false); setConfirm(''); setMsg(null) }} disabled={busy}>
+              {t('Abbrechen', 'Cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+      {msg && <p className="mt-2 text-sm text-red-500">{msg}</p>}
+    </div>
   )
 }
 
