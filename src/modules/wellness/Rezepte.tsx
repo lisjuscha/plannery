@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
 import { todayKey } from '@/lib/date'
+import { useT } from '@/i18n'
 import { RezeptGenerator } from './RezeptGenerator'
 import type { GenRecipe } from './generator'
 import type { Recipe, ShoppingItem, Meal, Ingredient } from './types'
@@ -12,6 +13,7 @@ import type { Recipe, ShoppingItem, Meal, Ingredient } from './types'
 const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
 
 export function Rezepte() {
+  const t = useT()
   const recipes = useRepo<Recipe>('recipes')
   const shopping = useRepo<ShoppingItem>('shoppingItems')
   const ingredients = useRepo<Ingredient>('ingredients')
@@ -30,10 +32,10 @@ export function Rezepte() {
         steps: r.steps.join('\n'),
         tags: [r.style, r.mealType],
       } as Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>)
-      toast('Rezept gespeichert')
+      toast(t('Rezept gespeichert', 'Recipe saved'))
       setGenOpen(false)
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+      toast(e instanceof Error ? e.message : t('Speichern fehlgeschlagen', 'Could not save'), 'error')
     }
   }
 
@@ -47,10 +49,10 @@ export function Rezepte() {
         carbs: Math.round(r.nutrition.carbs),
         fat: Math.round(r.nutrition.fat),
       } as Omit<Meal, 'id' | 'createdAt' | 'updatedAt'>)
-      toast('Als Mahlzeit geloggt')
+      toast(t('Als Mahlzeit geloggt', 'Logged as meal'))
       setGenOpen(false)
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Loggen fehlgeschlagen', 'error')
+      toast(e instanceof Error ? e.message : t('Loggen fehlgeschlagen', 'Could not log'), 'error')
     }
   }
 
@@ -63,10 +65,10 @@ export function Rezepte() {
         >)
       }
       setAdded(r.id)
-      toast(`${r.ingredients.length} Zutaten in die Einkaufsliste`)
+      toast(t(`${r.ingredients.length} Zutaten in die Einkaufsliste`, `${r.ingredients.length} ingredients added to the shopping list`))
       setTimeout(() => setAdded(null), 2000)
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Fehler beim Hinzufügen', 'error')
+      toast(e instanceof Error ? e.message : t('Fehler beim Hinzufügen', 'Could not add'), 'error')
     }
   }
 
@@ -74,18 +76,18 @@ export function Rezepte() {
     <div>
       <div className="mb-4 flex justify-end gap-2">
         <button className="btn-ghost" onClick={() => setGenOpen(true)}>
-          <Sparkles className="h-4 w-4" /> Vorschlag
+          <Sparkles className="h-4 w-4" /> {t('Vorschlag', 'Suggestion')}
         </button>
         <button className="btn-primary" onClick={() => setCreating(true)}>
-          <Plus className="h-4 w-4" /> Rezept
+          <Plus className="h-4 w-4" /> {t('Rezept', 'Recipe')}
         </button>
       </div>
 
       {!recipes.loading && recipes.items.length === 0 && (
         <EmptyState
           icon={<UtensilsCrossed className="h-8 w-8" />}
-          title="Noch keine Rezepte"
-          hint="Sammle deine Lieblingsrezepte und übernimm die Zutaten mit einem Klick in die Einkaufsliste."
+          title={t('Noch keine Rezepte', 'No recipes yet')}
+          hint={t('Sammle deine Lieblingsrezepte und übernimm die Zutaten mit einem Klick in die Einkaufsliste.', 'Collect your favorite recipes and add their ingredients to the shopping list with one click.')}
         />
       )}
 
@@ -96,17 +98,17 @@ export function Rezepte() {
               <div>
                 <h3 className="text-xl">{r.title}</h3>
                 <p className="text-xs text-muted">
-                  {r.servings ? `${r.servings} Portionen · ` : ''}
-                  {r.ingredients.length} Zutaten
+                  {r.servings ? t(`${r.servings} Portionen · `, `${r.servings} servings · `) : ''}
+                  {t(`${r.ingredients.length} Zutaten`, `${r.ingredients.length} ingredients`)}
                 </p>
               </div>
               <div className="flex shrink-0 gap-1">
-                <button className="btn-ghost !px-2" aria-label="Bearbeiten" onClick={() => setEditing(r)}>
+                <button className="btn-ghost !px-2" aria-label={t('Bearbeiten', 'Edit')} onClick={() => setEditing(r)}>
                   <Pencil className="h-4 w-4" />
                 </button>
                 <button
                   className="btn-ghost !px-2 text-muted hover:text-red-500"
-                  aria-label="Löschen"
+                  aria-label={t('Löschen', 'Delete')}
                   onClick={() => recipes.remove(r.id)}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -116,9 +118,9 @@ export function Rezepte() {
 
             {r.tags && r.tags.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {r.tags.map((t) => (
-                  <span key={t} className="rounded-full bg-accent-soft px-2 py-0.5 text-xs">
-                    {t}
+                {r.tags.map((tag) => (
+                  <span key={tag} className="rounded-full bg-accent-soft px-2 py-0.5 text-xs">
+                    {tag}
                   </span>
                 ))}
               </div>
@@ -140,7 +142,7 @@ export function Rezepte() {
               disabled={r.ingredients.length === 0}
             >
               <ShoppingBasket className="h-4 w-4" />
-              {added === r.id ? 'Hinzugefügt ✓' : 'Zutaten in Einkaufsliste'}
+              {added === r.id ? t('Hinzugefügt ✓', 'Added ✓') : t('Zutaten in Einkaufsliste', 'Ingredients to shopping list')}
             </button>
           </article>
         ))}
@@ -157,11 +159,11 @@ export function Rezepte() {
           try {
             if (editing) await recipes.update(editing.id, data)
             else await recipes.add(data)
-            toast(editing ? 'Rezept aktualisiert' : 'Rezept gespeichert')
+            toast(editing ? t('Rezept aktualisiert', 'Recipe updated') : t('Rezept gespeichert', 'Recipe saved'))
             setCreating(false)
             setEditing(null)
           } catch (e) {
-            toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+            toast(e instanceof Error ? e.message : t('Speichern fehlgeschlagen', 'Could not save'), 'error')
           }
         }}
       />
@@ -190,9 +192,10 @@ function RecipeModal({
   onClose: () => void
   onSave: (data: RecipeData) => void
 }) {
-  // key erzwingt frische Felder pro geöffnetem Rezept
+  const t = useT()
+  // key forces fresh fields per opened recipe
   return (
-    <Modal open={open} onClose={onClose} title={recipe ? 'Rezept bearbeiten' : 'Neues Rezept'}>
+    <Modal open={open} onClose={onClose} title={recipe ? t('Rezept bearbeiten', 'Edit recipe') : t('Neues Rezept', 'New recipe')}>
       <RecipeForm key={recipe?.id ?? 'new'} recipe={recipe} onSave={onSave} onCancel={onClose} />
     </Modal>
   )
@@ -207,6 +210,7 @@ function RecipeForm({
   onSave: (data: RecipeData) => void
   onCancel: () => void
 }) {
+  const t = useT()
   const [title, setTitle] = useState(recipe?.title ?? '')
   const [servings, setServings] = useState(recipe?.servings?.toString() ?? '')
   const [ingredients, setIngredients] = useState((recipe?.ingredients ?? []).join('\n'))
@@ -228,11 +232,11 @@ function RecipeForm({
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="text-muted">Titel</span>
+        <span className="text-muted">{t('Titel', 'Title')}</span>
         <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
       </label>
       <label className="block text-sm">
-        <span className="text-muted">Portionen (optional)</span>
+        <span className="text-muted">{t('Portionen (optional)', 'Servings (optional)')}</span>
         <input
           type="number"
           min="1"
@@ -242,33 +246,33 @@ function RecipeForm({
         />
       </label>
       <label className="block text-sm">
-        <span className="text-muted">Zutaten — eine pro Zeile</span>
+        <span className="text-muted">{t('Zutaten — eine pro Zeile', 'Ingredients — one per line')}</span>
         <textarea
           className="input mt-1 min-h-24"
           value={ingredients}
           onChange={(e) => setIngredients(e.target.value)}
-          placeholder={'200 g Mehl\n2 Eier\n…'}
+          placeholder={t('200 g Mehl\n2 Eier\n…', '200 g flour\n2 eggs\n…')}
         />
       </label>
       <label className="block text-sm">
-        <span className="text-muted">Zubereitung (optional)</span>
+        <span className="text-muted">{t('Zubereitung (optional)', 'Preparation (optional)')}</span>
         <textarea className="input mt-1 min-h-24" value={steps} onChange={(e) => setSteps(e.target.value)} />
       </label>
       <label className="block text-sm">
-        <span className="text-muted">Tags (Komma-getrennt)</span>
+        <span className="text-muted">{t('Tags (Komma-getrennt)', 'Tags (comma-separated)')}</span>
         <input
           className="input mt-1"
           value={tags}
           onChange={(e) => setTags(e.target.value)}
-          placeholder="vegetarisch, schnell"
+          placeholder={t('vegetarisch, schnell', 'vegetarian, quick')}
         />
       </label>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Abbrechen
+          {t('Abbrechen', 'Cancel')}
         </button>
         <button type="submit" className="btn-primary">
-          Speichern
+          {t('Speichern', 'Save')}
         </button>
       </div>
     </form>

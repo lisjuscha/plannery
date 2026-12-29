@@ -5,10 +5,12 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n'
 import { formatLong } from '@/lib/date'
 import type { ClosetItem, Outfit } from './types'
 
 export function Outfits() {
+  const t = useT()
   const outfits = useRepo<Outfit>('outfits')
   const closet = useRepo<ClosetItem>('closetItems')
   const [editing, setEditing] = useState<Outfit | null>(null)
@@ -24,16 +26,20 @@ export function Outfits() {
     <div>
       <div className="mb-4 flex justify-end">
         <button className="btn-primary" onClick={() => setCreating(true)} disabled={closet.items.length === 0}>
-          <Plus className="h-4 w-4" /> Outfit
+          <Plus className="h-4 w-4" /> {t('Outfit', 'Outfit')}
         </button>
       </div>
 
       {closet.items.length === 0 && (
-        <EmptyState icon={<Layers className="h-8 w-8" />} title="Erst Teile anlegen" hint="Füge im Tab Teile Kleidungsstücke hinzu, dann kannst du Outfits zusammenstellen." />
+        <EmptyState
+          icon={<Layers className="h-8 w-8" />}
+          title={t('Erst Teile anlegen', 'Add items first')}
+          hint={t('Füge im Tab Teile Kleidungsstücke hinzu, dann kannst du Outfits zusammenstellen.', 'Add clothing in the Items tab, then you can build outfits.')}
+        />
       )}
 
       {closet.items.length > 0 && !outfits.loading && outfits.items.length === 0 && (
-        <EmptyState icon={<Layers className="h-8 w-8" />} title="Noch keine Outfits" hint="Stelle deine Lieblingskombinationen zusammen." />
+        <EmptyState icon={<Layers className="h-8 w-8" />} title={t('Noch keine Outfits', 'No outfits yet')} hint={t('Stelle deine Lieblingskombinationen zusammen.', 'Put together your favourite combinations.')} />
       )}
 
       <div className="space-y-4">
@@ -44,15 +50,15 @@ export function Outfits() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-lg">{o.name}</h3>
-                  {o.date && <p className="text-xs text-muted">geplant für {formatLong(o.date)}</p>}
+                  {o.date && <p className="text-xs text-muted">{t('geplant für', 'planned for')} {formatLong(o.date)}</p>}
                 </div>
                 <div className="flex shrink-0 gap-1">
-                  <button className="btn-ghost !px-2" aria-label="Bearbeiten" onClick={() => setEditing(o)}>
+                  <button className="btn-ghost !px-2" aria-label={t('Bearbeiten', 'Edit')} onClick={() => setEditing(o)}>
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     className="btn-ghost !px-2 text-muted hover:text-red-500"
-                    aria-label="Löschen"
+                    aria-label={t('Löschen', 'Delete')}
                     onClick={() => outfits.remove(o.id)}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -75,7 +81,7 @@ export function Outfits() {
         })}
       </div>
 
-      <Modal open={creating || !!editing} onClose={close} title={editing ? 'Outfit bearbeiten' : 'Neues Outfit'}>
+      <Modal open={creating || !!editing} onClose={close} title={editing ? t('Outfit bearbeiten', 'Edit outfit') : t('Neues Outfit', 'New outfit')}>
         <OutfitForm
           key={editing?.id ?? 'new'}
           outfit={editing}
@@ -85,10 +91,10 @@ export function Outfits() {
             try {
               if (editing) await outfits.update(editing.id, data)
               else await outfits.add(data)
-              toast('Outfit gespeichert')
+              toast(t('Outfit gespeichert', 'Outfit saved'))
               close()
             } catch (e) {
-              toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+              toast(e instanceof Error ? e.message : t('Speichern fehlgeschlagen', 'Save failed'), 'error')
             }
           }}
         />
@@ -110,6 +116,7 @@ function OutfitForm({
   onSave: (d: OutfitData) => void
   onCancel: () => void
 }) {
+  const t = useT()
   const [name, setName] = useState(outfit?.name ?? '')
   const [date, setDate] = useState(outfit?.date ?? '')
   const [selected, setSelected] = useState<string[]>(outfit?.itemIds ?? [])
@@ -126,11 +133,11 @@ function OutfitForm({
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="text-muted">Name</span>
-        <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="z.B. Büro-Look" />
+        <span className="text-muted">{t('Name', 'Name')}</span>
+        <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder={t('z.B. Büro-Look', 'e.g. office look')} />
       </label>
       <label className="block text-sm">
-        <span className="text-muted">Teile wählen ({selected.length})</span>
+        <span className="text-muted">{t('Teile wählen', 'Choose items')} ({selected.length})</span>
       </label>
       <div className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto">
         {items.map((it) => {
@@ -157,15 +164,15 @@ function OutfitForm({
         })}
       </div>
       <label className="block text-sm">
-        <span className="text-muted">Für Tag einplanen (optional)</span>
+        <span className="text-muted">{t('Für Tag einplanen (optional)', 'Plan for a day (optional)')}</span>
         <input type="date" className="input mt-1" value={date} onChange={(e) => setDate(e.target.value)} />
       </label>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Abbrechen
+          {t('Abbrechen', 'Cancel')}
         </button>
         <button type="submit" className="btn-primary" disabled={selected.length === 0}>
-          Speichern
+          {t('Speichern', 'Save')}
         </button>
       </div>
     </form>

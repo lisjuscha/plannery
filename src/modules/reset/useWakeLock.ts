@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react'
 
-// Minimaltypen (nicht in allen TS-libs vorhanden)
+// Minimal types (not present in all TS libs)
 interface WakeLockSentinelLike {
   released: boolean
   release: () => Promise<void>
 }
 
-/** Hält den Bildschirm an, solange aktiv. Re-acquire nach Tab-Wechsel. */
+/** Keeps the screen awake while active. Re-acquires after tab switch. */
 export function useWakeLock() {
   const ref = useRef<WakeLockSentinelLike | null>(null)
   const active = useRef(false)
@@ -17,7 +17,7 @@ export function useWakeLock() {
       const nav = navigator as unknown as { wakeLock?: { request: (t: string) => Promise<WakeLockSentinelLike> } }
       if (nav.wakeLock) ref.current = await nav.wakeLock.request('screen')
     } catch {
-      /* nicht unterstützt / abgelehnt — unkritisch */
+      /* not supported / denied — non-critical */
     }
   }, [])
 
@@ -26,7 +26,7 @@ export function useWakeLock() {
     try {
       await ref.current?.release()
     } catch {
-      /* egal */
+      /* ignore */
     }
     ref.current = null
   }, [])

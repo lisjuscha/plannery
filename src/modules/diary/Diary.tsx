@@ -6,11 +6,13 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
 import { Page } from '@/components/ui/Page'
+import { useT, useLang } from '@/i18n'
 import { formatLong, todayKey } from '@/lib/date'
 import { JOURNAL_PROMPTS } from '@/content/journalPrompts'
 import { MOODS, moodOf, type DiaryEntry, type MoodKey } from './types'
 
 export function Diary() {
+  const t = useT()
   const { items, loading, add, update, remove } = useRepo<DiaryEntry>('diaryEntries', [
     orderBy('date', 'desc'),
   ])
@@ -25,18 +27,18 @@ export function Diary() {
   return (
     <Page
       title="Diary"
-      subtitle="Dein Tagebuch"
+      subtitle={t('Dein Tagebuch', 'Your journal')}
       action={
         <button className="btn-primary" onClick={() => setCreating(true)}>
-          <Plus className="h-4 w-4" /> Eintrag
+          <Plus className="h-4 w-4" /> {t('Eintrag', 'Entry')}
         </button>
       }
     >
       {!loading && items.length === 0 && (
         <EmptyState
           icon={<BookHeart className="h-8 w-8" />}
-          title="Noch kein Eintrag"
-          hint="Halte fest, wie dein Tag war — mit Stimmung und Gedanken."
+          title={t('Noch kein Eintrag', 'No entry yet')}
+          hint={t('Halte fest, wie dein Tag war — mit Stimmung und Gedanken.', 'Capture how your day was — with mood and thoughts.')}
         />
       )}
 
@@ -54,21 +56,21 @@ export function Diary() {
                   {m && (
                     <span className="mr-1 inline-flex items-center gap-1.5 text-xs text-muted">
                       <span className={`h-2.5 w-2.5 rounded-full ${m.dot}`} />
-                      {m.label}
+                      {t(m.label, m.labelEn)}
                     </span>
                   )}
-                  <button className="btn-ghost !px-2" aria-label="Bearbeiten" onClick={() => setEditing(e)}>
+                  <button className="btn-ghost !px-2" aria-label={t('Bearbeiten', 'Edit')} onClick={() => setEditing(e)}>
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     className="btn-ghost !px-2 text-muted hover:text-red-500"
-                    aria-label="Löschen"
+                    aria-label={t('Löschen', 'Delete')}
                     onClick={async () => {
                       try {
                         await remove(e.id)
-                        toast('Eintrag gelöscht')
+                        toast(t('Eintrag gelöscht', 'Entry deleted'))
                       } catch (err) {
-                        toast(err instanceof Error ? err.message : 'Löschen fehlgeschlagen', 'error')
+                        toast(err instanceof Error ? err.message : t('Löschen fehlgeschlagen', 'Delete failed'), 'error')
                       }
                     }}
                   >
@@ -82,7 +84,7 @@ export function Diary() {
         })}
       </div>
 
-      <Modal open={creating || !!editing} onClose={close} title={editing ? 'Eintrag bearbeiten' : 'Neuer Eintrag'}>
+      <Modal open={creating || !!editing} onClose={close} title={editing ? t('Eintrag bearbeiten', 'Edit entry') : t('Neuer Eintrag', 'New entry')}>
         <DiaryForm
           key={editing?.id ?? 'new'}
           entry={editing}
@@ -91,10 +93,10 @@ export function Diary() {
             try {
               if (editing) await update(editing.id, data)
               else await add(data)
-              toast(editing ? 'Eintrag aktualisiert' : 'Eintrag gespeichert')
+              toast(editing ? t('Eintrag aktualisiert', 'Entry updated') : t('Eintrag gespeichert', 'Entry saved'))
               close()
             } catch (err) {
-              toast(err instanceof Error ? err.message : 'Speichern fehlgeschlagen', 'error')
+              toast(err instanceof Error ? err.message : t('Speichern fehlgeschlagen', 'Save failed'), 'error')
             }
           }}
         />
@@ -114,11 +116,15 @@ function DiaryForm({
   onSave: (data: DiaryData) => void
   onCancel: () => void
 }) {
+  const t = useT()
+  const lang = useLang()
+  const prompts = JOURNAL_PROMPTS[lang]
   const [date, setDate] = useState(entry?.date ?? todayKey())
   const [mood, setMood] = useState<MoodKey | undefined>(entry?.mood)
   const [title, setTitle] = useState(entry?.title ?? '')
   const [text, setText] = useState(entry?.text ?? '')
-  const [prompt, setPrompt] = useState(() => Math.floor(Math.random() * JOURNAL_PROMPTS.length))
+  const [prompt, setPrompt] = useState(() => Math.floor(Math.random() * prompts.length))
+  const currentPrompt = prompts[prompt % prompts.length]
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -134,11 +140,11 @@ function DiaryForm({
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="text-muted">Datum</span>
+        <span className="text-muted">{t('Datum', 'Date')}</span>
         <input type="date" className="input mt-1" value={date} onChange={(e) => setDate(e.target.value)} />
       </label>
       <div className="text-sm">
-        <span className="text-muted">Stimmung</span>
+        <span className="text-muted">{t('Stimmung', 'Mood')}</span>
         <div className="mt-1 flex flex-wrap gap-2">
           {MOODS.map((m) => (
             <button
@@ -150,53 +156,53 @@ function DiaryForm({
               }`}
             >
               <span className={`h-2.5 w-2.5 rounded-full ${m.dot}`} />
-              {m.label}
+              {t(m.label, m.labelEn)}
             </button>
           ))}
         </div>
       </div>
       <label className="block text-sm">
-        <span className="text-muted">Titel (optional)</span>
+        <span className="text-muted">{t('Titel (optional)', 'Title (optional)')}</span>
         <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <div className="rounded-xl border border-line bg-surface p-3">
         <div className="flex items-start gap-2">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-          <p className="flex-1 text-sm italic text-muted">{JOURNAL_PROMPTS[prompt]}</p>
+          <p className="flex-1 text-sm italic text-muted">{currentPrompt}</p>
           <button
             type="button"
-            onClick={() => setPrompt((p) => (p + 1) % JOURNAL_PROMPTS.length)}
+            onClick={() => setPrompt((p) => (p + 1) % prompts.length)}
             className="shrink-0 text-muted hover:text-ink"
-            aria-label="Anderer Impuls"
+            aria-label={t('Anderer Impuls', 'Another prompt')}
           >
             <RefreshCw className="h-4 w-4" />
           </button>
         </div>
         <button
           type="button"
-          onClick={() => setText((t) => (t ? `${t}\n\n${JOURNAL_PROMPTS[prompt]}\n` : `${JOURNAL_PROMPTS[prompt]}\n`))}
+          onClick={() => setText((v) => (v ? `${v}\n\n${currentPrompt}\n` : `${currentPrompt}\n`))}
           className="mt-2 text-xs text-accent hover:underline"
         >
-          Als Startpunkt übernehmen
+          {t('Als Startpunkt übernehmen', 'Use as a starting point')}
         </button>
       </div>
 
       <label className="block text-sm">
-        <span className="text-muted">Dein Eintrag</span>
+        <span className="text-muted">{t('Dein Eintrag', 'Your entry')}</span>
         <textarea
           className="input mt-1 min-h-40"
           value={text}
           onChange={(e) => setText(e.target.value)}
           autoFocus
-          placeholder="Wie war dein Tag?"
+          placeholder={t('Wie war dein Tag?', 'How was your day?')}
         />
       </label>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Abbrechen
+          {t('Abbrechen', 'Cancel')}
         </button>
         <button type="submit" className="btn-primary">
-          Speichern
+          {t('Speichern', 'Save')}
         </button>
       </div>
     </form>

@@ -9,20 +9,22 @@ import { toast } from '@/components/ui/toast'
 import { formatLong, todayKey } from '@/lib/date'
 import { useAuth } from '@/auth/AuthProvider'
 import { AFFIRMATIONS } from '@/content/affirmations'
-import { useT } from '@/i18n'
+import { useT, useLang } from '@/i18n'
 import { Habits } from './HabitsCard'
 import type { Goal, PlannerTask } from './types'
 
 export function Today() {
   const { user } = useAuth()
   const t = useT()
+  const lang = useLang()
   const { name: displayName } = useDisplayName()
   const prefs = useModulePrefs()
   const name = displayName || (user?.email?.split('@')[0] ?? '')
   const hour = new Date().getHours()
   const greeting = hour < 11 ? t('Guten Morgen', 'Good morning') : hour < 18 ? t('Hallo', 'Hello') : t('Guten Abend', 'Good evening')
   const tiles = NAV_ITEMS.filter((i) => !i.end && isEnabled(prefs, i.key))
-  const [aff, setAff] = useState(() => Math.floor(Math.random() * AFFIRMATIONS.length))
+  const affList = AFFIRMATIONS[lang]
+  const [aff, setAff] = useState(() => Math.floor(Math.random() * affList.length))
 
   return (
     <section>
@@ -30,9 +32,9 @@ export function Today() {
       <h1 className="mt-1 text-2xl">{formatLong(todayKey())}</h1>
 
       <div className="card mt-5 flex items-center gap-3 p-5">
-        <p className="flex-1 font-serif text-lg italic">{AFFIRMATIONS[aff]}</p>
+        <p className="flex-1 font-serif text-lg italic">{affList[aff % affList.length]}</p>
         <button
-          onClick={() => setAff((a) => (a + 1) % AFFIRMATIONS.length)}
+          onClick={() => setAff((a) => (a + 1) % affList.length)}
           className="btn-ghost shrink-0 !px-2"
           aria-label={t('Andere Affirmation', 'Another affirmation')}
         >

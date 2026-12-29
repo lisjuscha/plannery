@@ -4,12 +4,14 @@ import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { eur } from '@/lib/date'
 import { cancelDeadline } from './compute'
-import { CONTRACT_CATEGORIES, INTERVALS, type Contract, type Interval } from './types'
+import { CONTRACT_CATEGORIES, CONTRACT_CATEGORY_EN, INTERVALS, INTERVAL_EN, type Contract, type Interval } from './types'
 
 export function Vertraege() {
+  const t = useT()
   const { items, loading, add, update, remove } = useRepo<Contract>('contracts')
   const [editing, setEditing] = useState<Contract | null>(null)
   const [creating, setCreating] = useState(false)
@@ -28,18 +30,18 @@ export function Vertraege() {
     <div>
       <div className="mb-4 flex items-center justify-between">
         <span className="text-sm text-muted">
-          Monatlich aktiv: <span className="tabular-nums text-ink">{eur(monthlySum)}</span>
+          {t('Monatlich aktiv:', 'Active monthly:')} <span className="tabular-nums text-ink">{eur(monthlySum)}</span>
         </span>
         <button className="btn-primary" onClick={() => setCreating(true)}>
-          <Plus className="h-4 w-4" /> Vertrag
+          <Plus className="h-4 w-4" /> {t('Vertrag', 'Contract')}
         </button>
       </div>
 
       {!loading && items.length === 0 && (
         <EmptyState
           icon={<FileText className="h-8 w-8" />}
-          title="Noch keine Verträge"
-          hint="Erfasse Abos & Verträge mit Kündigungsfrist — du wirst rechtzeitig erinnert."
+          title={t('Noch keine Verträge', 'No contracts yet')}
+          hint={t('Erfasse Abos & Verträge mit Kündigungsfrist — du wirst rechtzeitig erinnert.', 'Add subscriptions & contracts with notice periods — you’ll be reminded in time.')}
         />
       )}
 
@@ -53,20 +55,20 @@ export function Vertraege() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-lg">
-                    {c.name} {c.cancelled && <span className="text-xs text-muted">· gekündigt</span>}
+                    {c.name} {c.cancelled && <span className="text-xs text-muted">· {t('gekündigt', 'cancelled')}</span>}
                   </h3>
                   <p className="text-xs text-muted">
-                    {c.category} · {eur(c.amount)} {c.interval}
-                    {c.nextPayment && ` · nächste Abbuchung ${c.nextPayment}`}
+                    {t(c.category, CONTRACT_CATEGORY_EN[c.category] ?? c.category)} · {eur(c.amount)} {t(c.interval, INTERVAL_EN[c.interval] ?? c.interval)}
+                    {c.nextPayment && t(` · nächste Abbuchung ${c.nextPayment}`, ` · next charge ${c.nextPayment}`)}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1">
-                  <button className="btn-ghost !px-2" aria-label="Bearbeiten" onClick={() => setEditing(c)}>
+                  <button className="btn-ghost !px-2" aria-label={t('Bearbeiten', 'Edit')} onClick={() => setEditing(c)}>
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     className="btn-ghost !px-2 text-muted hover:text-red-500"
-                    aria-label="Löschen"
+                    aria-label={t('Löschen', 'Delete')}
                     onClick={() => remove(c.id)}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -84,8 +86,8 @@ export function Vertraege() {
                   {(soon || passed) && <AlertTriangle className="h-4 w-4 shrink-0" />}
                   <span>
                     {passed
-                      ? `Kündigungsfrist war am ${dl.date}`
-                      : `Kündbar bis ${dl.date} — noch ${dl.daysLeft} Tage`}
+                      ? t(`Kündigungsfrist war am ${dl.date}`, `Notice deadline was on ${dl.date}`)
+                      : t(`Kündbar bis ${dl.date} — noch ${dl.daysLeft} Tage`, `Cancellable until ${dl.date} — ${dl.daysLeft} days left`)}
                   </span>
                 </div>
               )}
@@ -94,14 +96,14 @@ export function Vertraege() {
                 className="mt-3 text-sm text-accent hover:underline"
                 onClick={() => update(c.id, { cancelled: !c.cancelled })}
               >
-                {c.cancelled ? 'Als aktiv markieren' : 'Als gekündigt markieren'}
+                {c.cancelled ? t('Als aktiv markieren', 'Mark as active') : t('Als gekündigt markieren', 'Mark as cancelled')}
               </button>
             </article>
           )
         })}
       </div>
 
-      <Modal open={creating || !!editing} onClose={close} title={editing ? 'Vertrag bearbeiten' : 'Neuer Vertrag'}>
+      <Modal open={creating || !!editing} onClose={close} title={editing ? t('Vertrag bearbeiten', 'Edit contract') : t('Neuer Vertrag', 'New contract')}>
         <ContractForm
           key={editing?.id ?? 'new'}
           contract={editing}
@@ -110,10 +112,10 @@ export function Vertraege() {
             try {
               if (editing) await update(editing.id, data)
               else await add(data)
-              toast('Vertrag gespeichert')
+              toast(t('Vertrag gespeichert', 'Contract saved'))
               close()
             } catch (e) {
-              toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+              toast(e instanceof Error ? e.message : t('Speichern fehlgeschlagen', 'Save failed'), 'error')
             }
           }}
         />
@@ -133,6 +135,7 @@ function ContractForm({
   onSave: (d: ContractData) => void
   onCancel: () => void
 }) {
+  const t = useT()
   const [name, setName] = useState(contract?.name ?? '')
   const [category, setCategory] = useState(contract?.category ?? CONTRACT_CATEGORIES[0])
   const [amount, setAmount] = useState(contract?.amount?.toString() ?? '')
@@ -159,54 +162,54 @@ function ContractForm({
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="text-muted">Name</span>
-        <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="z.B. Netflix" />
+        <span className="text-muted">{t('Name', 'Name')}</span>
+        <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder={t('z.B. Netflix', 'e.g. Netflix')} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm">
-          <span className="text-muted">Kategorie</span>
+          <span className="text-muted">{t('Kategorie', 'Category')}</span>
           <select className="input mt-1" value={category} onChange={(e) => setCategory(e.target.value)}>
             {CONTRACT_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>{t(c, CONTRACT_CATEGORY_EN[c] ?? c)}</option>
             ))}
           </select>
         </label>
         <label className="block text-sm">
-          <span className="text-muted">Betrag (€)</span>
+          <span className="text-muted">{t('Betrag (€)', 'Amount (€)')}</span>
           <input type="number" step="0.01" min="0" className="input mt-1" value={amount} onChange={(e) => setAmount(e.target.value)} />
         </label>
       </div>
       <label className="block text-sm">
-        <span className="text-muted">Intervall</span>
+        <span className="text-muted">{t('Intervall', 'Interval')}</span>
         <select className="input mt-1" value={interval} onChange={(e) => setInterval(e.target.value as Interval)}>
           {INTERVALS.map((i) => (
-            <option key={i}>{i}</option>
+            <option key={i} value={i}>{t(i, INTERVAL_EN[i] ?? i)}</option>
           ))}
         </select>
       </label>
       <label className="block text-sm">
-        <span className="text-muted">Nächste Abbuchung (optional)</span>
+        <span className="text-muted">{t('Nächste Abbuchung (optional)', 'Next charge (optional)')}</span>
         <input type="date" className="input mt-1" value={nextPayment} onChange={(e) => setNextPayment(e.target.value)} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm">
-          <span className="text-muted">Laufzeitende</span>
+          <span className="text-muted">{t('Laufzeitende', 'Term end')}</span>
           <input type="date" className="input mt-1" value={termEnd} onChange={(e) => setTermEnd(e.target.value)} />
         </label>
         <label className="block text-sm">
-          <span className="text-muted">Kündigungsfrist (Tage)</span>
-          <input type="number" min="0" className="input mt-1" value={noticeDays} onChange={(e) => setNoticeDays(e.target.value)} placeholder="z.B. 30" />
+          <span className="text-muted">{t('Kündigungsfrist (Tage)', 'Notice period (days)')}</span>
+          <input type="number" min="0" className="input mt-1" value={noticeDays} onChange={(e) => setNoticeDays(e.target.value)} placeholder={t('z.B. 30', 'e.g. 30')} />
         </label>
       </div>
       <p className="text-xs text-muted">
-        Laufzeitende + Frist ergeben automatisch „kündbar bis" mit Erinnerung.
+        {t('Laufzeitende + Frist ergeben automatisch „kündbar bis" mit Erinnerung.', 'Term end + notice period automatically produce “cancellable until” with a reminder.')}
       </p>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Abbrechen
+          {t('Abbrechen', 'Cancel')}
         </button>
         <button type="submit" className="btn-primary">
-          Speichern
+          {t('Speichern', 'Save')}
         </button>
       </div>
     </form>

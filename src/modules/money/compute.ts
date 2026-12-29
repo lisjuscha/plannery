@@ -1,4 +1,4 @@
-import { addDays, monthKey, parseKey, todayKey } from '@/lib/date'
+import { addDays, formatMonth, monthKey, parseKey, todayKey } from '@/lib/date'
 import type { Contract, Tx } from './types'
 
 export const txMonth = (t: Tx) => t.date.slice(0, 7)
@@ -23,7 +23,7 @@ export function expensesByCategory(txs: Tx[], ym: string): { category: string; a
   return [...map.entries()].map(([category, amount]) => ({ category, amount })).sort((a, b) => b.amount - a.amount)
 }
 
-/** Letzte n Monate als Keys (YYYY-MM), ältester zuerst. */
+/** Last n months as keys (YYYY-MM), oldest first. */
 export function lastMonths(n: number): string[] {
   const out: string[] = []
   const d = new Date()
@@ -40,10 +40,10 @@ export function shiftMonth(ym: string, delta: number): string {
 
 export function monthLabel(ym: string): string {
   const [y, m] = ym.split('-').map(Number)
-  return new Date(y, m - 1, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
+  return formatMonth(y, m - 1)
 }
 
-/** Tage bis zur Kündigungsfrist (termEnd − noticeDays). Null, wenn nicht berechenbar. */
+/** Days until the notice deadline (termEnd − noticeDays). Null if not computable. */
 export function cancelDeadline(c: Contract): { date: string; daysLeft: number } | null {
   if (!c.termEnd || c.noticeDays == null) return null
   const date = addDays(c.termEnd, -c.noticeDays)

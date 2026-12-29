@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Pause, Play, X, SkipForward, SkipBack } from 'lucide-react'
 import { Ring } from '@/components/ui/Ring'
+import { useT } from '@/i18n'
 import { useWakeLock } from './useWakeLock'
 import { totalSeconds, type SeqStep } from './sequence'
 
@@ -22,6 +23,7 @@ export function SequenceSession({
   onDone: (durationSec: number) => void
   onExit: () => void
 }) {
+  const t = useT()
   const total = useMemo(() => totalSeconds(steps), [steps])
   const timed = useMemo<Timed[]>(() => {
     let t = 0
@@ -60,7 +62,7 @@ export function SequenceSession({
       o.start()
       o.stop(ctx.currentTime + 0.24)
     } catch {
-      /* egal */
+      /* ignore */
     }
   }
 
@@ -136,50 +138,50 @@ export function SequenceSession({
     <div className="fixed inset-0 z-50 flex flex-col items-center bg-cream px-6" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 1rem)' }}>
       <div className="flex w-full items-center justify-between">
         <p className="text-sm text-muted">{title}</p>
-        <button onClick={() => { wake.release(); onExit() }} className="btn-ghost !px-2" aria-label="Beenden">
+        <button onClick={() => { wake.release(); onExit() }} className="btn-ghost !px-2" aria-label={t('Beenden', 'End')}>
           <X className="h-6 w-6" />
         </button>
       </div>
 
       <p className="mt-6 text-xs text-muted">
-        Schritt {idx + 1} / {timed.length}
+        {t('Schritt', 'Step')} {idx + 1} / {timed.length}
       </p>
 
       <div className="my-6">
         <Ring value={step ? stepElapsed : 0} max={step?.seconds ?? 1} size={200} stroke={14}>
           <span className="text-4xl font-medium tabular-nums">{stepRemain}</span>
-          <span className="text-xs text-muted">Sek.</span>
+          <span className="text-xs text-muted">{t('Sek.', 'sec')}</span>
         </Ring>
       </div>
 
       <h2 className="text-center text-2xl">
-        {step?.name}
-        {step?.side && <span className="text-muted"> · {step.side}</span>}
+        {step && t(step.name, step.name_en ?? step.name)}
+        {step?.side && <span className="text-muted"> · {t(step.side, step.side === 'Links' ? 'Left' : 'Right')}</span>}
       </h2>
-      {step?.instruction && <p className="mt-2 max-w-md text-center text-sm text-muted">{step.instruction}</p>}
+      {step?.instruction && <p className="mt-2 max-w-md text-center text-sm text-muted">{t(step.instruction, step.instruction_en ?? step.instruction)}</p>}
 
       {next && (
         <p className="mt-4 text-center text-xs text-muted">
-          Als Nächstes: {next.name}
-          {next.side ? ` · ${next.side}` : ''}
+          {t('Als Nächstes:', 'Next:')} {t(next.name, next.name_en ?? next.name)}
+          {next.side ? ` · ${t(next.side, next.side === 'Links' ? 'Left' : 'Right')}` : ''}
         </p>
       )}
 
       <div className="mt-auto mb-8 flex items-center gap-3 pt-8">
-        <button onClick={back} className="btn-ghost !px-3" aria-label="Zurück">
+        <button onClick={back} className="btn-ghost !px-3" aria-label={t('Zurück', 'Back')}>
           <SkipBack className="h-5 w-5" />
         </button>
         <button onClick={togglePause} className="btn-primary !px-6">
           {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
-          {paused ? 'Weiter' : 'Pause'}
+          {paused ? t('Weiter', 'Resume') : t('Pause', 'Pause')}
         </button>
-        <button onClick={() => step && seek(step.end)} className="btn-ghost !px-3" aria-label="Überspringen">
+        <button onClick={() => step && seek(step.end)} className="btn-ghost !px-3" aria-label={t('Überspringen', 'Skip')}>
           <SkipForward className="h-5 w-5" />
         </button>
       </div>
 
       <p className="mb-6 text-xs text-muted tabular-nums">
-        gesamt noch {Math.floor(totalRemain / 60)}:{String(totalRemain % 60).padStart(2, '0')}
+        {t('gesamt noch', 'total left')} {Math.floor(totalRemain / 60)}:{String(totalRemain % 60).padStart(2, '0')}
       </p>
     </div>
   )

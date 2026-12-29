@@ -5,9 +5,11 @@ import { Modal } from '@/components/ui/Modal'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/cn'
 import { addDays, mondayOf, todayKey, weekdayShort } from '@/lib/date'
-import { MEAL_SLOTS, type MealPlanEntry, type MealSlot, type Recipe } from './types'
+import { useT } from '@/i18n'
+import { MEAL_SLOTS, MEAL_SLOT_EN, type MealPlanEntry, type MealSlot, type Recipe } from './types'
 
 export function Wochenplan() {
+  const t = useT()
   const plan = useRepo<MealPlanEntry>('mealPlan')
   const recipes = useRepo<Recipe>('recipes')
   const [weekStart, setWeekStart] = useState(() => mondayOf(todayKey()))
@@ -19,11 +21,11 @@ export function Wochenplan() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <button className="btn-ghost !px-2" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorige Woche">
+        <button className="btn-ghost !px-2" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label={t('Vorige Woche', 'Previous week')}>
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <span className="text-sm font-medium">Woche ab {weekStart}</span>
-        <button className="btn-ghost !px-2" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
+        <span className="text-sm font-medium">{t('Woche ab', 'Week of')} {weekStart}</span>
+        <button className="btn-ghost !px-2" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label={t('Nächste Woche', 'Next week')}>
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
@@ -43,8 +45,8 @@ export function Wochenplan() {
                     onClick={() => setSlot({ date, slot: s })}
                     className="rounded-lg border border-line bg-surface px-3 py-2 text-left text-sm hover:bg-accent-soft/50"
                   >
-                    <span className="block text-[11px] text-muted">{s}</span>
-                    <span className={cn('block truncate', !e && 'text-muted/60')}>{e ? e.title : '+ planen'}</span>
+                    <span className="block text-[11px] text-muted">{t(s, MEAL_SLOT_EN[s])}</span>
+                    <span className={cn('block truncate', !e && 'text-muted/60')}>{e ? e.title : t('+ planen', '+ plan')}</span>
                   </button>
                 )
               })}
@@ -53,7 +55,7 @@ export function Wochenplan() {
         ))}
       </div>
 
-      <Modal open={!!slot} onClose={() => setSlot(null)} title={slot ? `${slot.slot} · ${slot.date}` : ''}>
+      <Modal open={!!slot} onClose={() => setSlot(null)} title={slot ? `${t(slot.slot, MEAL_SLOT_EN[slot.slot])} · ${slot.date}` : ''}>
         {slot && (
           <SlotForm
             existing={entryAt(slot.date, slot.slot)}
@@ -68,10 +70,10 @@ export function Wochenplan() {
                 const e = entryAt(slot.date, slot.slot)
                 if (e) await plan.update(e.id, { title })
                 else await plan.add({ date: slot.date, slot: slot.slot, title } as Omit<MealPlanEntry, 'id' | 'createdAt' | 'updatedAt'>)
-                toast('Geplant')
+                toast(t('Geplant', 'Planned'))
                 setSlot(null)
               } catch (err) {
-                toast(err instanceof Error ? err.message : 'Fehler', 'error')
+                toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error')
               }
             }}
           />
@@ -92,6 +94,7 @@ function SlotForm({
   onSave: (title: string) => void
   onClear: () => void
 }) {
+  const t = useT()
   const [title, setTitle] = useState(existing?.title ?? '')
 
   return (
@@ -103,8 +106,8 @@ function SlotForm({
       className="space-y-3"
     >
       <label className="block text-sm">
-        <span className="text-muted">Mahlzeit</span>
-        <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus placeholder="z.B. Porridge" list="recipe-list" />
+        <span className="text-muted">{t('Mahlzeit', 'Meal')}</span>
+        <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus placeholder={t('z.B. Porridge', 'e.g. porridge')} list="recipe-list" />
         <datalist id="recipe-list">
           {recipeTitles.map((t) => (
             <option key={t} value={t} />
@@ -112,18 +115,18 @@ function SlotForm({
         </datalist>
       </label>
       {recipeTitles.length > 0 && (
-        <p className="text-xs text-muted">Tipp: Eigene Rezepte erscheinen als Vorschläge beim Tippen.</p>
+        <p className="text-xs text-muted">{t('Tipp: Eigene Rezepte erscheinen als Vorschläge beim Tippen.', 'Tip: your own recipes appear as suggestions while typing.')}</p>
       )}
       <div className="flex justify-between gap-2 pt-1">
         {existing ? (
           <button type="button" className="btn-ghost text-muted hover:text-red-500" onClick={onClear}>
-            <X className="h-4 w-4" /> Entfernen
+            <X className="h-4 w-4" /> {t('Entfernen', 'Remove')}
           </button>
         ) : (
           <span />
         )}
         <button type="submit" className="btn-primary">
-          Speichern
+          {t('Speichern', 'Save')}
         </button>
       </div>
     </form>

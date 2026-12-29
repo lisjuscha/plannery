@@ -4,8 +4,8 @@ import { DEFAULT_GOALS, type NutritionGoals } from './types'
 const KEY = 'plannery:nutritionGoals'
 
 /**
- * Ernährungsziele. Vorerst gerätelokal (localStorage) — sie ändern sich selten.
- * Cloud-Sync kann später nachgezogen werden.
+ * Nutrition goals. For now device-local (localStorage) — they rarely change.
+ * Cloud sync can be added later.
  */
 export function useGoals() {
   const [goals, setGoals] = useState<NutritionGoals>(() => {

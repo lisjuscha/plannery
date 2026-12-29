@@ -9,12 +9,12 @@ export interface DiaryEntry extends BaseDoc {
   text: string
 }
 
-export const MOODS: { key: MoodKey; label: string; dot: string }[] = [
-  { key: 'toll', label: 'Toll', dot: 'bg-emerald-400' },
-  { key: 'gut', label: 'Gut', dot: 'bg-teal-400' },
-  { key: 'okay', label: 'Okay', dot: 'bg-amber-400' },
-  { key: 'maeh', label: 'Mäh', dot: 'bg-orange-400' },
-  { key: 'schlecht', label: 'Schlecht', dot: 'bg-rose-400' },
+export const MOODS: { key: MoodKey; label: string; labelEn: string; dot: string }[] = [
+  { key: 'toll', label: 'Toll', labelEn: 'Great', dot: 'bg-emerald-400' },
+  { key: 'gut', label: 'Gut', labelEn: 'Good', dot: 'bg-teal-400' },
+  { key: 'okay', label: 'Okay', labelEn: 'Okay', dot: 'bg-amber-400' },
+  { key: 'maeh', label: 'Mäh', labelEn: 'Meh', dot: 'bg-orange-400' },
+  { key: 'schlecht', label: 'Schlecht', labelEn: 'Bad', dot: 'bg-rose-400' },
 ]
 
 export const moodOf = (k?: MoodKey) => MOODS.find((m) => m.key === k)

@@ -5,10 +5,12 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/cn'
-import type { Ingredient, IngredientCategory } from './types'
+import { useT } from '@/i18n'
+import { INGREDIENT_CATEGORY_EN, type Ingredient, type IngredientCategory } from './types'
 import { CATEGORIES, SEED_INGREDIENTS } from './ingredients'
 
 export function Zutaten() {
+  const t = useT()
   const { items, loading, add, update, remove } = useRepo<Ingredient>('ingredients')
   const [editing, setEditing] = useState<Ingredient | null>(null)
   const [creating, setCreating] = useState(false)
@@ -18,9 +20,9 @@ export function Zutaten() {
     setSeeding(true)
     try {
       for (const s of SEED_INGREDIENTS) await add(s)
-      toast(`${SEED_INGREDIENTS.length} Zutaten geladen`)
+      toast(t(`${SEED_INGREDIENTS.length} Zutaten geladen`, `${SEED_INGREDIENTS.length} ingredients loaded`))
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Fehler beim Laden', 'error')
+      toast(e instanceof Error ? e.message : t('Fehler beim Laden', 'Could not load'), 'error')
     } finally {
       setSeeding(false)
     }
@@ -37,21 +39,21 @@ export function Zutaten() {
     <div>
       <div className="mb-4 flex justify-end">
         <button className="btn-primary" onClick={() => setCreating(true)}>
-          <Plus className="h-4 w-4" /> Zutat
+          <Plus className="h-4 w-4" /> {t('Zutat', 'Ingredient')}
         </button>
       </div>
 
       {!loading && items.length === 0 && (
         <EmptyState
           icon={<Carrot className="h-8 w-8" />}
-          title="Noch keine Zutaten"
-          hint="Lade einen Grundstock gängiger Zutaten – Basis für Mahlzeiten und Rezeptvorschläge."
+          title={t('Noch keine Zutaten', 'No ingredients yet')}
+          hint={t('Lade einen Grundstock gängiger Zutaten – Basis für Mahlzeiten und Rezeptvorschläge.', 'Load a base stock of common ingredients — the basis for meals and recipe suggestions.')}
         />
       )}
       {!loading && items.length === 0 && (
         <div className="mt-3 flex justify-center">
           <button className="btn-primary" onClick={loadStarter} disabled={seeding}>
-            <Sparkles className="h-4 w-4" /> {seeding ? 'Lädt…' : 'Starter-Zutaten laden'}
+            <Sparkles className="h-4 w-4" /> {seeding ? t('Lädt…', 'Loading…') : t('Starter-Zutaten laden', 'Load starter ingredients')}
           </button>
         </div>
       )}
@@ -62,13 +64,13 @@ export function Zutaten() {
           if (list.length === 0) return null
           return (
             <div key={cat}>
-              <h3 className="mb-2 px-1 text-sm font-medium text-muted">{cat}</h3>
+              <h3 className="mb-2 px-1 text-sm font-medium text-muted">{t(cat, INGREDIENT_CATEGORY_EN[cat])}</h3>
               <ul className="card divide-y divide-line">
                 {list.map((i) => (
                   <li key={i.id} className="flex items-center gap-3 px-4 py-3">
                     <button
                       onClick={() => update(i.id, { favorite: !i.favorite })}
-                      aria-label="Favorit"
+                      aria-label={t('Favorit', 'Favorite')}
                       className={cn('shrink-0', i.favorite ? 'text-amber-400' : 'text-line hover:text-muted')}
                     >
                       <Star className="h-4 w-4" fill={i.favorite ? 'currentColor' : 'none'} />
@@ -86,14 +88,14 @@ export function Zutaten() {
                         i.inStock ? 'bg-accent-soft text-ink' : 'text-muted hover:bg-accent-soft/50',
                       )}
                     >
-                      Vorrat
+                      {t('Vorrat', 'In stock')}
                     </button>
-                    <button className="btn-ghost !px-2" aria-label="Bearbeiten" onClick={() => setEditing(i)}>
+                    <button className="btn-ghost !px-2" aria-label={t('Bearbeiten', 'Edit')} onClick={() => setEditing(i)}>
                       <Pencil className="h-4 w-4" />
                     </button>
                     <button
                       className="btn-ghost !px-2 text-muted hover:text-red-500"
-                      aria-label="Löschen"
+                      aria-label={t('Löschen', 'Delete')}
                       onClick={() => remove(i.id)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -106,7 +108,7 @@ export function Zutaten() {
         })}
       </div>
 
-      <Modal open={creating || !!editing} onClose={close} title={editing ? 'Zutat bearbeiten' : 'Neue Zutat'}>
+      <Modal open={creating || !!editing} onClose={close} title={editing ? t('Zutat bearbeiten', 'Edit ingredient') : t('Neue Zutat', 'New ingredient')}>
         <IngredientForm
           key={editing?.id ?? 'new'}
           ingredient={editing}
@@ -115,10 +117,10 @@ export function Zutaten() {
             try {
               if (editing) await update(editing.id, data)
               else await add(data)
-              toast(editing ? 'Zutat aktualisiert' : 'Zutat gespeichert')
+              toast(editing ? t('Zutat aktualisiert', 'Ingredient updated') : t('Zutat gespeichert', 'Ingredient saved'))
               close()
             } catch (e) {
-              toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+              toast(e instanceof Error ? e.message : t('Speichern fehlgeschlagen', 'Could not save'), 'error')
             }
           }}
         />
@@ -138,6 +140,7 @@ function IngredientForm({
   onSave: (d: IngredientData) => void
   onCancel: () => void
 }) {
+  const t = useT()
   const [name, setName] = useState(ingredient?.name ?? '')
   const [category, setCategory] = useState<IngredientCategory>(ingredient?.category ?? 'Protein')
   const [kcal, setKcal] = useState(ingredient?.per100.kcal.toString() ?? '')
@@ -165,44 +168,44 @@ function IngredientForm({
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="text-muted">Name</span>
+        <span className="text-muted">{t('Name', 'Name')}</span>
         <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
       </label>
       <label className="block text-sm">
-        <span className="text-muted">Kategorie</span>
+        <span className="text-muted">{t('Kategorie', 'Category')}</span>
         <select className="input mt-1" value={category} onChange={(e) => setCategory(e.target.value as IngredientCategory)}>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {t(c, INGREDIENT_CATEGORY_EN[c])}
             </option>
           ))}
         </select>
       </label>
-      <p className="pt-1 text-sm text-muted">Nährwerte je 100 g</p>
+      <p className="pt-1 text-sm text-muted">{t('Nährwerte je 100 g', 'Nutrition per 100 g')}</p>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm">
           <span className="text-muted">kcal</span>
           <input type="number" min="0" className="input mt-1" value={kcal} onChange={(e) => setKcal(e.target.value)} />
         </label>
         <label className="block text-sm">
-          <span className="text-muted">Protein (g)</span>
+          <span className="text-muted">{t('Protein (g)', 'Protein (g)')}</span>
           <input type="number" min="0" className="input mt-1" value={protein} onChange={(e) => setProtein(e.target.value)} />
         </label>
         <label className="block text-sm">
-          <span className="text-muted">Kohlenhydrate (g)</span>
+          <span className="text-muted">{t('Kohlenhydrate (g)', 'Carbs (g)')}</span>
           <input type="number" min="0" className="input mt-1" value={carbs} onChange={(e) => setCarbs(e.target.value)} />
         </label>
         <label className="block text-sm">
-          <span className="text-muted">Fett (g)</span>
+          <span className="text-muted">{t('Fett (g)', 'Fat (g)')}</span>
           <input type="number" min="0" className="input mt-1" value={fat} onChange={(e) => setFat(e.target.value)} />
         </label>
       </div>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Abbrechen
+          {t('Abbrechen', 'Cancel')}
         </button>
         <button type="submit" className="btn-primary">
-          Speichern
+          {t('Speichern', 'Save')}
         </button>
       </div>
     </form>

@@ -22,7 +22,7 @@ const mk = (
   fat: number,
 ): Seed => ({ name, category, per100: { kcal, protein, carbs, fat }, favorite: false, inStock: false })
 
-/** Kompakter Grundstock gängiger Zutaten (Nährwerte je 100 g, gerundet). */
+/** Compact base stock of common ingredients (nutrition per 100 g, rounded). */
 export const SEED_INGREDIENTS: Seed[] = [
   // Protein
   mk('Hähnchenbrust', 'Protein', 165, 31, 0, 3.6),

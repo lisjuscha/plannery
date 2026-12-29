@@ -4,10 +4,20 @@ import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/i18n'
 import { compressImage } from '@/lib/image'
-import { CLOTHING_CATEGORIES, SEASONS, type ClosetItem, type ClothingCategory, type Season } from './types'
+import {
+  CLOTHING_CATEGORIES,
+  SEASONS,
+  CATEGORY_EN,
+  SEASON_EN,
+  type ClosetItem,
+  type ClothingCategory,
+  type Season,
+} from './types'
 
 export function Teile() {
+  const t = useT()
   const { items, loading, add, update, remove } = useRepo<ClosetItem>('closetItems')
   const [editing, setEditing] = useState<ClosetItem | null>(null)
   const [creating, setCreating] = useState(false)
@@ -30,23 +40,23 @@ export function Teile() {
           value={filter}
           onChange={(e) => setFilter(e.target.value as ClothingCategory | 'Alle')}
         >
-          <option value="Alle">Alle ({items.length})</option>
+          <option value="Alle">{t('Alle', 'All')} ({items.length})</option>
           {CLOTHING_CATEGORIES.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {t(c, CATEGORY_EN[c])}
             </option>
           ))}
         </select>
         <button className="btn-primary" onClick={() => setCreating(true)}>
-          <Plus className="h-4 w-4" /> Teil
+          <Plus className="h-4 w-4" /> {t('Teil', 'Item')}
         </button>
       </div>
 
       {!loading && items.length === 0 && (
         <EmptyState
           icon={<Shirt className="h-8 w-8" />}
-          title="Noch keine Teile"
-          hint="Füge Kleidungsstücke mit Foto hinzu — daraus baust du später Outfits."
+          title={t('Noch keine Teile', 'No items yet')}
+          hint={t('Füge Kleidungsstücke mit Foto hinzu — daraus baust du später Outfits.', 'Add clothing items with photos — you’ll build outfits from them later.')}
         />
       )}
 
@@ -66,17 +76,17 @@ export function Teile() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{it.name}</p>
                 <p className="truncate text-xs text-muted">
-                  {it.category}
+                  {t(it.category, CATEGORY_EN[it.category])}
                   {it.color ? ` · ${it.color}` : ''}
                 </p>
               </div>
               <div className="flex shrink-0">
-                <button className="btn-ghost !px-1.5" aria-label="Bearbeiten" onClick={() => setEditing(it)}>
+                <button className="btn-ghost !px-1.5" aria-label={t('Bearbeiten', 'Edit')} onClick={() => setEditing(it)}>
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
                 <button
                   className="btn-ghost !px-1.5 text-muted hover:text-red-500"
-                  aria-label="Löschen"
+                  aria-label={t('Löschen', 'Delete')}
                   onClick={() => remove(it.id)}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -87,7 +97,7 @@ export function Teile() {
         ))}
       </div>
 
-      <Modal open={creating || !!editing} onClose={close} title={editing ? 'Teil bearbeiten' : 'Neues Teil'}>
+      <Modal open={creating || !!editing} onClose={close} title={editing ? t('Teil bearbeiten', 'Edit item') : t('Neues Teil', 'New item')}>
         <ItemForm
           key={editing?.id ?? 'new'}
           item={editing}
@@ -96,10 +106,10 @@ export function Teile() {
             try {
               if (editing) await update(editing.id, data)
               else await add(data)
-              toast('Teil gespeichert')
+              toast(t('Teil gespeichert', 'Item saved'))
               close()
             } catch (e) {
-              toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+              toast(e instanceof Error ? e.message : t('Speichern fehlgeschlagen', 'Save failed'), 'error')
             }
           }}
         />
@@ -119,6 +129,7 @@ function ItemForm({
   onSave: (d: ItemData) => void
   onCancel: () => void
 }) {
+  const t = useT()
   const [name, setName] = useState(item?.name ?? '')
   const [category, setCategory] = useState<ClothingCategory>(item?.category ?? 'Oberteile')
   const [color, setColor] = useState(item?.color ?? '')
@@ -133,7 +144,7 @@ function ItemForm({
     try {
       setImage(await compressImage(file))
     } catch {
-      toast('Bild konnte nicht verarbeitet werden', 'error')
+      toast(t('Bild konnte nicht verarbeitet werden', 'Could not process image'), 'error')
     } finally {
       setBusy(false)
     }
@@ -164,43 +175,43 @@ function ItemForm({
           )}
         </div>
         <label className="btn-ghost cursor-pointer">
-          <ImagePlus className="h-4 w-4" /> {busy ? 'Lädt…' : image ? 'Foto ändern' : 'Foto wählen'}
+          <ImagePlus className="h-4 w-4" /> {busy ? t('Lädt…', 'Loading…') : image ? t('Foto ändern', 'Change photo') : t('Foto wählen', 'Choose photo')}
           <input type="file" accept="image/*" hidden onChange={onFile} />
         </label>
       </div>
       <label className="block text-sm">
-        <span className="text-muted">Name</span>
-        <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="z.B. Leinenhemd beige" />
+        <span className="text-muted">{t('Name', 'Name')}</span>
+        <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder={t('z.B. Leinenhemd beige', 'e.g. beige linen shirt')} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm">
-          <span className="text-muted">Kategorie</span>
+          <span className="text-muted">{t('Kategorie', 'Category')}</span>
           <select className="input mt-1" value={category} onChange={(e) => setCategory(e.target.value as ClothingCategory)}>
             {CLOTHING_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>{t(c, CATEGORY_EN[c])}</option>
             ))}
           </select>
         </label>
         <label className="block text-sm">
-          <span className="text-muted">Saison</span>
+          <span className="text-muted">{t('Saison', 'Season')}</span>
           <select className="input mt-1" value={season} onChange={(e) => setSeason(e.target.value as Season | '')}>
             <option value="">—</option>
             {SEASONS.map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>{t(s, SEASON_EN[s])}</option>
             ))}
           </select>
         </label>
       </div>
       <label className="block text-sm">
-        <span className="text-muted">Farbe (optional)</span>
-        <input className="input mt-1" value={color} onChange={(e) => setColor(e.target.value)} placeholder="z.B. beige" />
+        <span className="text-muted">{t('Farbe (optional)', 'Colour (optional)')}</span>
+        <input className="input mt-1" value={color} onChange={(e) => setColor(e.target.value)} placeholder={t('z.B. beige', 'e.g. beige')} />
       </label>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Abbrechen
+          {t('Abbrechen', 'Cancel')}
         </button>
         <button type="submit" className="btn-primary" disabled={busy}>
-          Speichern
+          {t('Speichern', 'Save')}
         </button>
       </div>
     </form>

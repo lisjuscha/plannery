@@ -1,8 +1,18 @@
 import { useMemo, useState } from 'react'
 import { Dice5, Save, UtensilsCrossed } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
+import { useT } from '@/i18n'
 import type { Ingredient } from './types'
-import { generateRecipe, MEAL_TYPES, STYLES, type GenRecipe, type MealType, type Style } from './generator'
+import {
+  generateRecipe,
+  MEAL_TYPES,
+  MEALTYPE_EN,
+  STYLES,
+  STYLE_EN,
+  type GenRecipe,
+  type MealType,
+  type Style,
+} from './generator'
 
 export function RezeptGenerator({
   open,
@@ -17,6 +27,7 @@ export function RezeptGenerator({
   onSaveRecipe: (r: GenRecipe) => Promise<void>
   onLogMeal: (r: GenRecipe) => Promise<void>
 }) {
+  const t = useT()
   const [style, setStyle] = useState<Style>('Klassisch')
   const [mealType, setMealType] = useState<MealType>('Mittag')
   const [onlyStock, setOnlyStock] = useState(false)
@@ -27,26 +38,26 @@ export function RezeptGenerator({
     [ingredients, onlyStock],
   )
   const stockCount = useMemo(() => ingredients.filter((i) => i.inStock).length, [ingredients])
-  // nonce erzwingt Neu-Würfeln
+  // nonce forces a re-roll
   const recipe = useMemo(() => generateRecipe(pool, style, mealType), [pool, style, mealType, nonce])
 
   return (
-    <Modal open={open} onClose={onClose} title="Rezept vorschlagen">
+    <Modal open={open} onClose={onClose} title={t('Rezept vorschlagen', 'Suggest a recipe')}>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm">
-            <span className="text-muted">Mahlzeit</span>
+            <span className="text-muted">{t('Mahlzeit', 'Meal')}</span>
             <select className="input mt-1" value={mealType} onChange={(e) => setMealType(e.target.value as MealType)}>
               {MEAL_TYPES.map((m) => (
-                <option key={m}>{m}</option>
+                <option key={m} value={m}>{t(m, MEALTYPE_EN[m])}</option>
               ))}
             </select>
           </label>
           <label className="block text-sm">
-            <span className="text-muted">Stil</span>
+            <span className="text-muted">{t('Stil', 'Style')}</span>
             <select className="input mt-1" value={style} onChange={(e) => setStyle(e.target.value as Style)}>
               {STYLES.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>{t(s, STYLE_EN[s])}</option>
               ))}
             </select>
           </label>
@@ -55,20 +66,22 @@ export function RezeptGenerator({
         <div className="text-sm">
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} />
-            <span>Nur Zutaten aus dem Vorrat</span>
+            <span>{t('Nur Zutaten aus dem Vorrat', 'Only ingredients in stock')}</span>
           </label>
           <p className="mt-1 text-xs text-muted">
-            „Vorrat" = was du zu Hause hast. Im Tab „Zutaten" bei einer Zutat auf „Vorrat" tippen, um sie zu
-            markieren. Aktiv schlägt der Generator nur aus diesen Zutaten vor.{' '}
-            <span className={stockCount === 0 ? 'text-red-500' : ''}>{stockCount} markiert</span>.
+            {t(
+              '„Vorrat" = was du zu Hause hast. Im Tab „Zutaten" bei einer Zutat auf „Vorrat" tippen, um sie zu markieren. Aktiv schlägt der Generator nur aus diesen Zutaten vor. ',
+              '"In stock" = what you have at home. In the "Ingredients" tab, tap "In stock" on an ingredient to mark it. When active, the generator suggests only from these ingredients. ',
+            )}
+            <span className={stockCount === 0 ? 'text-red-500' : ''}>{t(`${stockCount} markiert`, `${stockCount} marked`)}</span>.
           </p>
         </div>
 
         {!recipe ? (
           <div className="card p-6 text-center text-sm text-muted">
             {ingredients.length === 0
-              ? 'Lege zuerst Zutaten an (Tab „Zutaten").'
-              : 'Keine passenden Zutaten für diese Auswahl — Filter lockern oder neu würfeln.'}
+              ? t('Lege zuerst Zutaten an (Tab „Zutaten").', 'Add ingredients first (the "Ingredients" tab).')
+              : t('Keine passenden Zutaten für diese Auswahl — Filter lockern oder neu würfeln.', 'No matching ingredients for this selection — loosen the filter or re-roll.')}
           </div>
         ) : (
           <div className="card p-5">
@@ -94,14 +107,14 @@ export function RezeptGenerator({
 
         <div className="flex flex-wrap justify-between gap-2">
           <button className="btn-ghost" onClick={() => setNonce((n) => n + 1)} disabled={!recipe}>
-            <Dice5 className="h-4 w-4" /> Neu würfeln
+            <Dice5 className="h-4 w-4" /> {t('Neu würfeln', 'Re-roll')}
           </button>
           <div className="flex gap-2">
             <button className="btn-ghost" disabled={!recipe} onClick={() => recipe && onLogMeal(recipe)}>
-              <UtensilsCrossed className="h-4 w-4" /> Heute loggen
+              <UtensilsCrossed className="h-4 w-4" /> {t('Heute loggen', 'Log today')}
             </button>
             <button className="btn-primary" disabled={!recipe} onClick={() => recipe && onSaveRecipe(recipe)}>
-              <Save className="h-4 w-4" /> Als Rezept
+              <Save className="h-4 w-4" /> {t('Als Rezept', 'As recipe')}
             </button>
           </div>
         </div>

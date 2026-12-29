@@ -29,11 +29,11 @@ export interface Contract extends BaseDoc {
   category: string
   amount: number
   interval: Interval
-  /** Nächste Abbuchung (YYYY-MM-DD). */
+  /** Next charge (YYYY-MM-DD). */
   nextPayment?: string
-  /** Kündigungsfrist in Tagen vor Laufzeitende/Verlängerung. */
+  /** Notice period in days before term end / renewal. */
   noticeDays?: number
-  /** Laufzeitende / nächster Verlängerungstermin (YYYY-MM-DD). */
+  /** Term end / next renewal date (YYYY-MM-DD). */
   termEnd?: string
   cancelled?: boolean
 }
@@ -72,11 +72,61 @@ export const ASSET_TYPES: AssetType[] = ['Aktie', 'ETF', 'Krypto', 'Sonstiges']
 export interface Position extends BaseDoc {
   name: string
   type: AssetType
-  /** Ticker-Symbol für Live-Kurse (z.B. AAPL, VWCE). Leer = manueller Kurs. */
+  /** Ticker symbol for live quotes (e.g. AAPL, VWCE). Empty = manual price. */
   ticker?: string
   quantity: number
   buyPrice?: number
   currentPrice?: number
-  /** Zeitpunkt des letzten Kurs-Abrufs (ISO). */
+  /** Timestamp of the last quote fetch (ISO). */
   pricedAt?: string
+}
+
+/**
+ * English display labels. The stored values stay the German strings
+ * (backward compatible — categories/types/intervals are persisted as plaintext).
+ * Keyed by the German value; display is `t(value, CATEGORY_EN[value] ?? value)`.
+ */
+export const CATEGORY_EN: Record<string, string> = {
+  // Expense categories
+  Lebensmittel: 'Groceries',
+  Restaurant: 'Restaurant',
+  Shopping: 'Shopping',
+  Wohnen: 'Housing',
+  Transport: 'Transport',
+  Freizeit: 'Leisure',
+  Gesundheit: 'Health',
+  Abos: 'Subscriptions',
+  Bildung: 'Education',
+  // Income categories
+  Gehalt: 'Salary',
+  Nebenjob: 'Side job',
+  Erstattung: 'Reimbursement',
+  Geschenk: 'Gift',
+  // Shared
+  Sonstiges: 'Other',
+}
+
+export const CONTRACT_CATEGORY_EN: Record<string, string> = {
+  Abo: 'Subscription',
+  Versicherung: 'Insurance',
+  Mobilfunk: 'Mobile',
+  Internet: 'Internet',
+  Strom: 'Electricity',
+  Fitness: 'Fitness',
+  Streaming: 'Streaming',
+  Sonstiges: 'Other',
+}
+
+export const INTERVAL_EN: Record<Interval, string> = {
+  monatlich: 'monthly',
+  vierteljährlich: 'quarterly',
+  halbjährlich: 'semi-annually',
+  jährlich: 'annually',
+}
+
+export const ASSET_TYPE_EN: Record<AssetType, string> = {
+  Aktie: 'Stock',
+  ETF: 'ETF',
+  Krypto: 'Crypto',
+  Sonstiges: 'Other',
 }

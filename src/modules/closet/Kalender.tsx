@@ -4,15 +4,17 @@ import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/cn'
-import { formatLong, todayKey } from '@/lib/date'
+import { useT, useLang } from '@/i18n'
+import { formatLong, formatMonth, todayKey } from '@/lib/date'
 import type { Outfit } from './types'
 
-const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
-const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+const WD = { de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] }
 
 const key = (y: number, m0: number, d: number) => `${y}-${String(m0 + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 
 export function Kalender() {
+  const t = useT()
+  const lang = useLang()
   const { items, update } = useRepo<Outfit>('outfits')
   const now = new Date()
   const [y, setY] = useState(now.getFullYear())
@@ -26,8 +28,9 @@ export function Kalender() {
   }, [items])
 
   const daysInMonth = new Date(y, m0 + 1, 0).getDate()
-  const lead = (new Date(y, m0, 1).getDay() + 6) % 7 // Montag-first
+  const lead = (new Date(y, m0, 1).getDay() + 6) % 7 // Monday-first
   const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)]
+  const weekdays = WD[lang]
 
   function shift(delta: number) {
     const d = new Date(y, m0 + delta, 1)
@@ -38,17 +41,17 @@ export function Kalender() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <button className="btn-ghost !px-2" onClick={() => shift(-1)} aria-label="Vorheriger Monat">
+        <button className="btn-ghost !px-2" onClick={() => shift(-1)} aria-label={t('Vorheriger Monat', 'Previous month')}>
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <span className="text-sm font-medium">{MONTHS[m0]} {y}</span>
-        <button className="btn-ghost !px-2" onClick={() => shift(1)} aria-label="Nächster Monat">
+        <span className="text-sm font-medium">{formatMonth(y, m0)}</span>
+        <button className="btn-ghost !px-2" onClick={() => shift(1)} aria-label={t('Nächster Monat', 'Next month')}>
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 
       <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs text-muted">
-        {WD.map((d) => (
+        {weekdays.map((d) => (
           <div key={d}>{d}</div>
         ))}
       </div>
@@ -83,11 +86,11 @@ export function Kalender() {
             all={items}
             onAssign={async (id) => {
               await update(id, { date: day })
-              toast('Outfit eingeplant')
+              toast(t('Outfit eingeplant', 'Outfit planned'))
             }}
             onRemove={async (id) => {
               await update(id, { date: undefined })
-              toast('Aus dem Tag entfernt')
+              toast(t('Aus dem Tag entfernt', 'Removed from the day'))
             }}
           />
         )}
@@ -109,21 +112,22 @@ function DaySheet({
   onAssign: (id: string) => void
   onRemove: (id: string) => void
 }) {
+  const t = useT()
   const available = all.filter((o) => o.date !== dayKey)
   const [pick, setPick] = useState('')
 
   return (
     <div className="space-y-4">
       <div>
-        <p className="mb-2 text-sm text-muted">Geplante Outfits</p>
+        <p className="mb-2 text-sm text-muted">{t('Geplante Outfits', 'Planned outfits')}</p>
         {planned.length === 0 ? (
-          <p className="text-sm text-muted">Noch nichts geplant.</p>
+          <p className="text-sm text-muted">{t('Noch nichts geplant.', 'Nothing planned yet.')}</p>
         ) : (
           <ul className="space-y-2">
             {planned.map((o) => (
               <li key={o.id} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm">
                 {o.name}
-                <button onClick={() => onRemove(o.id)} className="text-muted hover:text-red-500" aria-label="Entfernen">
+                <button onClick={() => onRemove(o.id)} className="text-muted hover:text-red-500" aria-label={t('Entfernen', 'Remove')}>
                   <X className="h-4 w-4" />
                 </button>
               </li>
@@ -134,7 +138,7 @@ function DaySheet({
       {available.length > 0 && (
         <div className="flex gap-2">
           <select className="input flex-1" value={pick} onChange={(e) => setPick(e.target.value)}>
-            <option value="">Outfit wählen…</option>
+            <option value="">{t('Outfit wählen…', 'Choose outfit…')}</option>
             {available.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -149,7 +153,7 @@ function DaySheet({
               setPick('')
             }}
           >
-            Einplanen
+            {t('Einplanen', 'Plan')}
           </button>
         </div>
       )}

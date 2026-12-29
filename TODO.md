@@ -9,12 +9,13 @@ user-facing strings in German (see the i18n item below).
       uses `persistentLocalCache` + single-tab manager (started; complete the region note).
 - [ ] Migrate remaining **German code comments → English** (incremental, mechanical).
 
-## Internationalisation (DE/EN switch — in progress)
+## Internationalisation (DE/EN switch)
 - [x] i18n engine (`src/i18n`, inline `t(de, en)`, device default) + Settings language switch.
-- [x] Translated: app shell (nav, header), Today, Habits, Overview/Tracker, Settings, AccountGate.
-- [ ] Migrate remaining modules: Wellness, Money, Reset, Closet, Diary.
-- [ ] Localise date formatting (`src/lib/date` is German-only) and content
-      (`affirmations`, `journalPrompts`) for EN.
+- [x] Translated: shell (nav, header), Today, Habits, Overview, Settings, AccountGate,
+      Diary, Closet, Reset, Money, Wellness; date formatting + affirmations + journal prompts.
+- Intentionally left as stored data (raw, like closet item names): recipe tags, ingredient
+  names, saved-session program names. A couple of number read-outs still use a `de-DE` locale
+  (e.g. water litres) — cosmetic, revisit if wanted.
 
 ## Firebase hardening (from the login/Firebase audit — console steps for Lisa)
 - [ ] Enable **App Check** (reCAPTCHA) for Firestore to block use outside the PWA.

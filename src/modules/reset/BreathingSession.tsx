@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Pause, Play, X } from 'lucide-react'
-import { PHASE_LABEL, type BreathPhase, type BreathProgram } from './types'
+import { useT } from '@/i18n'
+import { PHASE_LABEL, PHASE_LABEL_EN, type BreathPhase, type BreathProgram } from './types'
 import { useWakeLock } from './useWakeLock'
 
 interface Timed extends BreathPhase {
@@ -47,6 +48,7 @@ export function BreathingSession({
   onDone: (durationSec: number) => void
   onExit: () => void
 }) {
+  const t = useT()
   const phases = useMemo(() => buildPhases(program, totalSec), [program, totalSec])
   const [elapsed, setElapsed] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -77,7 +79,7 @@ export function BreathingSession({
       o.start()
       o.stop(ctx.currentTime + 0.26)
     } catch {
-      /* egal */
+      /* ignore */
     }
   }
 
@@ -125,7 +127,7 @@ export function BreathingSession({
   const phaseRemain = phase ? Math.ceil(phase.end - elapsed) : 0
   const totalRemain = Math.max(0, Math.ceil(totalSec - elapsed))
 
-  // Ton bei Phasenwechsel
+  // Sound on phase change
   useEffect(() => {
     if (idx !== lastPhaseRef.current && idx >= 0) {
       lastPhaseRef.current = idx
@@ -137,11 +139,11 @@ export function BreathingSession({
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-cream" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-      <button onClick={exit} className="btn-ghost absolute right-4 top-4 !px-2" aria-label="Beenden">
+      <button onClick={exit} className="btn-ghost absolute right-4 top-4 !px-2" aria-label={t('Beenden', 'End')}>
         <X className="h-6 w-6" />
       </button>
 
-      <p className="text-sm text-muted">{program.name}</p>
+      <p className="text-sm text-muted">{t(program.name, program.name_en)}</p>
 
       <div className="relative my-10 flex h-72 w-72 items-center justify-center">
         <div className="absolute rounded-full bg-accent/20" style={{ width: '18rem', height: '18rem' }} />
@@ -156,16 +158,16 @@ export function BreathingSession({
           }}
         />
         <div className="relative text-center">
-          <p className="text-2xl font-medium">{phase ? PHASE_LABEL[phase.type] : ''}</p>
+          <p className="text-2xl font-medium">{phase ? t(PHASE_LABEL[phase.type], PHASE_LABEL_EN[phase.type]) : ''}</p>
           <p className="text-sm text-muted tabular-nums">{phaseRemain}</p>
         </div>
       </div>
 
-      <p className="text-sm text-muted tabular-nums">noch {Math.floor(totalRemain / 60)}:{String(totalRemain % 60).padStart(2, '0')}</p>
+      <p className="text-sm text-muted tabular-nums">{t('noch', 'left')} {Math.floor(totalRemain / 60)}:{String(totalRemain % 60).padStart(2, '0')}</p>
 
       <button onClick={togglePause} className="btn-primary mt-6 !px-6">
         {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
-        {paused ? 'Weiter' : 'Pause'}
+        {paused ? t('Weiter', 'Resume') : t('Pause', 'Pause')}
       </button>
     </div>
   )

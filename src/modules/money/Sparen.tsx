@@ -5,10 +5,12 @@ import { Modal } from '@/components/ui/Modal'
 import { Bar } from '@/components/ui/Ring'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/i18n'
 import { eur, formatLong } from '@/lib/date'
 import type { SavingsGoal } from './types'
 
 export function Sparen() {
+  const t = useT()
   const { items, loading, add, update, remove } = useRepo<SavingsGoal>('savingsGoals')
   const [editing, setEditing] = useState<SavingsGoal | null>(null)
   const [creating, setCreating] = useState(false)
@@ -23,15 +25,15 @@ export function Sparen() {
     <div>
       <div className="mb-4 flex justify-end">
         <button className="btn-primary" onClick={() => setCreating(true)}>
-          <Plus className="h-4 w-4" /> Sparziel
+          <Plus className="h-4 w-4" /> {t('Sparziel', 'Savings goal')}
         </button>
       </div>
 
       {!loading && items.length === 0 && (
         <EmptyState
           icon={<PiggyBank className="h-8 w-8" />}
-          title="Noch keine Sparziele"
-          hint="Lege ein Ziel an (z.B. Urlaub) und verfolge deinen Fortschritt."
+          title={t('Noch keine Sparziele', 'No savings goals yet')}
+          hint={t('Lege ein Ziel an (z.B. Urlaub) und verfolge deinen Fortschritt.', 'Set a goal (e.g. holiday) and track your progress.')}
         />
       )}
 
@@ -45,33 +47,33 @@ export function Sparen() {
                 <div>
                   <h3 className="text-lg">{g.title}</h3>
                   <p className="text-xs text-muted">
-                    {eur(g.saved)} von {eur(g.target)} · {pct}%
-                    {g.deadline && ` · bis ${formatLong(g.deadline)}`}
+                    {t(`${eur(g.saved)} von ${eur(g.target)}`, `${eur(g.saved)} of ${eur(g.target)}`)} · {pct}%
+                    {g.deadline && t(` · bis ${formatLong(g.deadline)}`, ` · by ${formatLong(g.deadline)}`)}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1">
-                  <button className="btn-ghost !px-2" aria-label="Bearbeiten" onClick={() => setEditing(g)}>
+                  <button className="btn-ghost !px-2" aria-label={t('Bearbeiten', 'Edit')} onClick={() => setEditing(g)}>
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     className="btn-ghost !px-2 text-muted hover:text-red-500"
-                    aria-label="Löschen"
+                    aria-label={t('Löschen', 'Delete')}
                     onClick={() => remove(g.id)}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
-              <Bar label={done ? 'Ziel erreicht' : `${pct}%`} value={g.saved} max={g.target} unit="€" />
+              <Bar label={done ? t('Ziel erreicht', 'Goal reached') : `${pct}%`} value={g.saved} max={g.target} unit="€" />
               <button className="btn-ghost mt-3 !px-3" onClick={() => setDeposit(g)}>
-                <Target className="h-4 w-4" /> Einzahlen
+                <Target className="h-4 w-4" /> {t('Einzahlen', 'Deposit')}
               </button>
             </div>
           )
         })}
       </div>
 
-      <Modal open={creating || !!editing} onClose={close} title={editing ? 'Sparziel bearbeiten' : 'Neues Sparziel'}>
+      <Modal open={creating || !!editing} onClose={close} title={editing ? t('Sparziel bearbeiten', 'Edit savings goal') : t('Neues Sparziel', 'New savings goal')}>
         <GoalForm
           key={editing?.id ?? 'new'}
           goal={editing}
@@ -80,26 +82,26 @@ export function Sparen() {
             try {
               if (editing) await update(editing.id, data)
               else await add(data)
-              toast('Sparziel gespeichert')
+              toast(t('Sparziel gespeichert', 'Savings goal saved'))
               close()
             } catch (e) {
-              toast(e instanceof Error ? e.message : 'Speichern fehlgeschlagen', 'error')
+              toast(e instanceof Error ? e.message : t('Speichern fehlgeschlagen', 'Save failed'), 'error')
             }
           }}
         />
       </Modal>
 
-      <Modal open={!!deposit} onClose={() => setDeposit(null)} title={`Einzahlen – ${deposit?.title ?? ''}`}>
+      <Modal open={!!deposit} onClose={() => setDeposit(null)} title={t(`Einzahlen – ${deposit?.title ?? ''}`, `Deposit – ${deposit?.title ?? ''}`)}>
         {deposit && (
           <DepositForm
             onCancel={() => setDeposit(null)}
             onSave={async (amount) => {
               try {
                 await update(deposit.id, { saved: Math.max(0, deposit.saved + amount) })
-                toast(amount >= 0 ? 'Eingezahlt' : 'Abgebucht')
+                toast(amount >= 0 ? t('Eingezahlt', 'Deposited') : t('Abgebucht', 'Withdrawn'))
                 setDeposit(null)
               } catch (e) {
-                toast(e instanceof Error ? e.message : 'Fehler', 'error')
+                toast(e instanceof Error ? e.message : t('Fehler', 'Error'), 'error')
               }
             }}
           />
@@ -120,6 +122,7 @@ function GoalForm({
   onSave: (d: GoalData) => void
   onCancel: () => void
 }) {
+  const t = useT()
   const [title, setTitle] = useState(goal?.title ?? '')
   const [target, setTarget] = useState(goal?.target?.toString() ?? '')
   const [saved, setSaved] = useState(goal?.saved?.toString() ?? '0')
@@ -127,11 +130,11 @@ function GoalForm({
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
-    const t = Number(target)
-    if (!title.trim() || !t) return
+    const tgt = Number(target)
+    if (!title.trim() || !tgt) return
     onSave({
       title: title.trim(),
-      target: t,
+      target: tgt,
       saved: Number(saved) || 0,
       deadline: deadline || undefined,
     })
@@ -140,29 +143,29 @@ function GoalForm({
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="text-muted">Titel</span>
-        <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus placeholder="z.B. Urlaub" />
+        <span className="text-muted">{t('Titel', 'Title')}</span>
+        <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus placeholder={t('z.B. Urlaub', 'e.g. holiday')} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm">
-          <span className="text-muted">Zielbetrag (€)</span>
+          <span className="text-muted">{t('Zielbetrag (€)', 'Target amount (€)')}</span>
           <input type="number" step="1" min="0" className="input mt-1" value={target} onChange={(e) => setTarget(e.target.value)} />
         </label>
         <label className="block text-sm">
-          <span className="text-muted">bereits gespart (€)</span>
+          <span className="text-muted">{t('bereits gespart (€)', 'already saved (€)')}</span>
           <input type="number" step="1" min="0" className="input mt-1" value={saved} onChange={(e) => setSaved(e.target.value)} />
         </label>
       </div>
       <label className="block text-sm">
-        <span className="text-muted">Zieldatum (optional)</span>
+        <span className="text-muted">{t('Zieldatum (optional)', 'Target date (optional)')}</span>
         <input type="date" className="input mt-1" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
       </label>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Abbrechen
+          {t('Abbrechen', 'Cancel')}
         </button>
         <button type="submit" className="btn-primary">
-          Speichern
+          {t('Speichern', 'Save')}
         </button>
       </div>
     </form>
@@ -170,6 +173,7 @@ function GoalForm({
 }
 
 function DepositForm({ onSave, onCancel }: { onSave: (amount: number) => void; onCancel: () => void }) {
+  const t = useT()
   const [amount, setAmount] = useState('')
 
   return (
@@ -182,15 +186,15 @@ function DepositForm({ onSave, onCancel }: { onSave: (amount: number) => void; o
       className="space-y-3"
     >
       <label className="block text-sm">
-        <span className="text-muted">Betrag (€) — negativ für Abbuchung</span>
+        <span className="text-muted">{t('Betrag (€) — negativ für Abbuchung', 'Amount (€) — negative to withdraw')}</span>
         <input type="number" step="0.01" className="input mt-1" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
       </label>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Abbrechen
+          {t('Abbrechen', 'Cancel')}
         </button>
         <button type="submit" className="btn-primary">
-          Übernehmen
+          {t('Übernehmen', 'Apply')}
         </button>
       </div>
     </form>

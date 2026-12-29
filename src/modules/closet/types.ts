@@ -40,3 +40,23 @@ export const CLOTHING_CATEGORIES: ClothingCategory[] = [
 ]
 
 export const SEASONS: Season[] = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig']
+
+/** English display labels. Stored values stay the German strings (backward compatible). */
+export const CATEGORY_EN: Record<ClothingCategory, string> = {
+  Oberteile: 'Tops',
+  Hosen: 'Trousers',
+  Kleider: 'Dresses',
+  Röcke: 'Skirts',
+  Jacken: 'Jackets',
+  Schuhe: 'Shoes',
+  Accessoires: 'Accessories',
+  Sonstiges: 'Other',
+}
+
+export const SEASON_EN: Record<Season, string> = {
+  Frühling: 'Spring',
+  Sommer: 'Summer',
+  Herbst: 'Autumn',
+  Winter: 'Winter',
+  Ganzjährig: 'All year',
+}
