@@ -1,10 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Eye, EyeOff, ShieldCheck, Download, Lock, LogOut } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { useCrypto } from '@/crypto/CryptoProvider'
 import { deriveAuthSecret } from '@/crypto/crypto'
 import { setPendingSecret } from '@/crypto/CryptoProvider'
 import { useT } from '@/i18n'
+
+/** Master password captured at registration, consumed once to set up encryption after
+ *  Firebase creates the user. Module-level so it survives the gate remount between
+ *  account creation (status 'loading') and the setup step (status 'setup'). */
+let justRegisteredSecret: string | null = null
 
 export function AccountGate({ children }: { children: ReactNode }) {
   const { user, loading, configured } = useAuth()
@@ -148,11 +153,35 @@ function AuthScreen() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [recovery, setRecovery] = useState<string | null>(null)
+  const [preparing, setPreparing] = useState(false)
 
   // Mid-registration / setting up encryption (signed in, but no crypto yet).
   const setupMode = !!user && status === 'setup'
 
+  // After registration: set up encryption automatically with the password already
+  // entered, so the user is never asked a second time. Survives the gate remount.
+  useEffect(() => {
+    if (!setupMode || recovery || preparing || !justRegisteredSecret) return
+    const secret = justRegisteredSecret
+    justRegisteredSecret = null
+    setPreparing(true)
+    setError(null)
+    setup(secret)
+      .then(setRecovery)
+      .catch((err) => setError(friendly(err, t)))
+      .finally(() => setPreparing(false))
+  }, [setupMode, recovery, preparing, setup, t])
+
   if (recovery) return <RecoveryView recovery={recovery} onDone={finishSetup} />
+  if (preparing)
+    return (
+      <Shell>
+        <p className="text-center font-script text-3xl text-accent">{t('Fast fertig …', 'Almost done …')}</p>
+        <p className="mt-2 text-center text-sm text-muted">
+          {t('Verschlüsselung wird eingerichtet.', 'Setting up your encryption.')}
+        </p>
+      </Shell>
+    )
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -167,8 +196,10 @@ function AuthScreen() {
         setRecovery(await setup(pw))
       } else if (mode === 'register') {
         const authSecret = await deriveAuthSecret(mail, pw)
+        justRegisteredSecret = pw
         await signUp(mail, authSecret)
-        setRecovery(await setup(pw))
+        // Encryption setup runs automatically via the setupMode effect below —
+        // no second password prompt, and the recovery key is shown once.
       } else {
         const authSecret = await deriveAuthSecret(mail, pw)
         setPendingSecret(pw)
