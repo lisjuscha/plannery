@@ -42,11 +42,11 @@ export interface ModuleItem {
 
 /** Modules reached from the Übersicht hub (and toggleable in Settings). */
 export const MODULE_ITEMS: ModuleItem[] = [
-  { key: 'goals', to: '/ziele', label: 'Ziele', labelEn: 'Goals', tagline: 'aim & grow', icon: Target },
-  { key: 'wellness', to: '/wellness/ernaehrung', label: 'Küche', labelEn: 'Kitchen', tagline: 'eat well', icon: Leaf },
+  { key: 'goals', to: '/ziele', label: 'Vision', labelEn: 'Vision', tagline: 'aim & grow', icon: Target },
+  { key: 'wellness', to: '/wellness/ernaehrung', label: 'Nourish', labelEn: 'Nourish', tagline: 'eat well', icon: Leaf },
   { key: 'sport', to: '/sport', label: 'Sport', labelEn: 'Sport', tagline: 'train & move', icon: Dumbbell },
   { key: 'reset', to: '/reset/atmen', label: 'Reset', labelEn: 'Reset', tagline: 'pause & breathe', icon: Sparkles },
-  { key: 'diary', to: '/diary', label: 'Diary', labelEn: 'Diary', tagline: 'dear diary', icon: BookHeart },
+  { key: 'diary', to: '/diary', label: 'Journal', labelEn: 'Journal', tagline: 'dear diary', icon: BookHeart },
   { key: 'money', to: '/money', label: 'Money', labelEn: 'Money', tagline: 'make it, save it', icon: Wallet },
   { key: 'closet', to: '/closet', label: 'Closet', labelEn: 'Closet', tagline: 'style it, plan it', icon: Shirt },
 ]

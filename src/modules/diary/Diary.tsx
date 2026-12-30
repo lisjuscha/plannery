@@ -50,7 +50,7 @@ export function Diary() {
 
   return (
     <Page
-      title="Diary"
+      title="Journal"
       subtitle={t('Dein Tagebuch', 'Your journal')}
       action={
         <button className="btn-primary" onClick={() => setCreating(true)}>

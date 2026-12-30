@@ -14,7 +14,7 @@ export function WellnessLayout() {
   return (
     <section>
       <div className="mb-4">
-        <h1 className="text-3xl">{t('Küche', 'Kitchen')}</h1>
+        <h1 className="text-3xl">Nourish</h1>
         <p className="mt-1 text-sm text-muted">{t('Essen, Rezepte & Einkauf', 'Food, recipes & shopping')}</p>
       </div>
 

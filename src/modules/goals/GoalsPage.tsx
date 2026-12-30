@@ -52,7 +52,7 @@ export function GoalsPage() {
   ]
 
   return (
-    <Page title={t('Ziele', 'Goals')} subtitle={t('Vorhaben mit Unterschritten', 'Intentions with subtasks')}>
+    <Page title="Vision" subtitle={t('Vorhaben mit Unterschritten', 'Intentions with subtasks')}>
       <form onSubmit={onAdd} className="card mb-4 space-y-3 p-4">
         <input className="input" placeholder={t('Ein Ziel …', 'A goal …')} value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="flex gap-2">
