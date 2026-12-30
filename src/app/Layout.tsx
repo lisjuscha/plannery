@@ -15,7 +15,7 @@ export function Layout() {
         className="shrink-0 flex items-center border-b border-line bg-cream px-4 pb-3 md:px-8"
         style={{ paddingTop: 'max(0.4rem, env(safe-area-inset-top))' }}
       >
-        <p className="font-script text-2xl text-accent md:hidden">Plannery</p>
+        <p className="pt-2 font-script text-2xl text-accent md:hidden">Plannery</p>
       </header>
 
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
