@@ -31,6 +31,7 @@ const Qigong = lazy(() => import('@/modules/reset/Qigong').then((m) => ({ defaul
 const Dehnen = lazy(() => import('@/modules/reset/Dehnen').then((m) => ({ default: m.Dehnen })))
 const Verlauf = lazy(() => import('@/modules/reset/Verlauf').then((m) => ({ default: m.Verlauf })))
 const Diary = lazy(() => import('@/modules/diary/Diary').then((m) => ({ default: m.Diary })))
+const GoalsPage = lazy(() => import('@/modules/goals/GoalsPage').then((m) => ({ default: m.GoalsPage })))
 
 const routes: RouteObject[] = [
   {
@@ -86,6 +87,7 @@ const routes: RouteObject[] = [
         ],
       },
       { path: 'diary', element: <Diary /> },
+      { path: 'ziele', element: <GoalsPage /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

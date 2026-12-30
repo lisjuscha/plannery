@@ -6,10 +6,3 @@ export interface PlannerTask extends BaseDoc {
   title: string
   done: boolean
 }
-
-/** Ziel (ohne festes Datum, optional mit Zieldatum). */
-export interface Goal extends BaseDoc {
-  title: string
-  done: boolean
-  due?: string
-}

@@ -8,6 +8,7 @@ import {
   Wallet,
   Sparkles,
   BookHeart,
+  Target,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -40,6 +41,7 @@ export interface ModuleItem {
 
 /** Modules reached from the Übersicht hub (and toggleable in Settings). */
 export const MODULE_ITEMS: ModuleItem[] = [
+  { key: 'goals', to: '/ziele', label: 'Ziele', labelEn: 'Goals', tagline: 'aim & grow', icon: Target },
   { key: 'wellness', to: '/wellness/ernaehrung', label: 'Wellness', labelEn: 'Wellness', tagline: 'move & nourish', icon: Leaf },
   { key: 'reset', to: '/reset/atmen', label: 'Reset', labelEn: 'Reset', tagline: 'pause & breathe', icon: Sparkles },
   { key: 'diary', to: '/diary', label: 'Diary', labelEn: 'Diary', tagline: 'dear diary', icon: BookHeart },

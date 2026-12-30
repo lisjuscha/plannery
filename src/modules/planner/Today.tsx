@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { RefreshCw, Plus, Check, Trash2, Target, Sparkles } from 'lucide-react'
+import { RefreshCw, Plus, Check, Trash2, Sparkles } from 'lucide-react'
 import { useDisplayName } from '@/app/profile'
 import { useRepo } from '@/data/firestore'
 import { toast } from '@/components/ui/toast'
@@ -10,7 +10,7 @@ import { BIBLE_VERSES } from '@/content/bibleVerses'
 import { useAffirmationSource } from '@/app/contentPrefs'
 import { useT, useLang } from '@/i18n'
 import { Habits } from './HabitsCard'
-import type { Goal, PlannerTask } from './types'
+import type { PlannerTask } from './types'
 
 export function Today() {
   const { user } = useAuth()
@@ -61,7 +61,6 @@ export function Today() {
 
       <Habits />
       <Tasks />
-      <Goals />
     </section>
   )
 }
@@ -114,62 +113,6 @@ function Tasks() {
               </button>
               <span className={`flex-1 ${task.done ? 'text-muted line-through' : ''}`}>{task.title}</span>
               <button onClick={() => remove(task.id)} className="text-muted hover:text-red-500" aria-label={t('Löschen', 'Delete')}>
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-function Goals() {
-  const t = useT()
-  const { items, add, update, remove } = useRepo<Goal>('goals')
-  const [title, setTitle] = useState('')
-  const sorted = useMemo(() => [...items].sort((a, b) => Number(a.done) - Number(b.done)), [items])
-
-  async function onAdd(e: React.FormEvent) {
-    e.preventDefault()
-    const v = title.trim()
-    if (!v) return
-    try {
-      await add({ title: v, done: false } as Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>)
-      setTitle('')
-    } catch (err) {
-      toast(err instanceof Error ? err.message : t('Fehler', 'Error'), 'error')
-    }
-  }
-
-  return (
-    <div className="card mt-6 p-5">
-      <h2 className="mb-3 flex items-center gap-2 text-xl">
-        <Target className="h-5 w-5 text-accent" /> {t('Ziele', 'Goals')}
-      </h2>
-      <form onSubmit={onAdd} className="mb-3 flex gap-2">
-        <input className="input flex-1" placeholder={t('Ein Ziel …', 'A goal …')} value={title} onChange={(e) => setTitle(e.target.value)} />
-        <button type="submit" className="btn-primary !px-3" aria-label={t('Hinzufügen', 'Add')}>
-          <Plus className="h-5 w-5" />
-        </button>
-      </form>
-      {sorted.length === 0 ? (
-        <p className="text-sm text-muted">{t('Noch keine Ziele.', 'No goals yet.')}</p>
-      ) : (
-        <ul className="divide-y divide-line">
-          {sorted.map((g) => (
-            <li key={g.id} className="flex items-center gap-3 py-2">
-              <button
-                onClick={() => update(g.id, { done: !g.done })}
-                aria-label={g.done ? t('Offen', 'Reopen') : t('Erledigt', 'Done')}
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
-                  g.done ? 'border-accent bg-accent text-white' : 'border-line'
-                }`}
-              >
-                {g.done && <Check className="h-4 w-4" />}
-              </button>
-              <span className={`flex-1 ${g.done ? 'text-muted line-through' : ''}`}>{g.title}</span>
-              <button onClick={() => remove(g.id)} className="text-muted hover:text-red-500" aria-label={t('Löschen', 'Delete')}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </li>

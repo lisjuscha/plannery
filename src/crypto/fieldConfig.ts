@@ -10,7 +10,7 @@ import { decryptValue, encryptValue, getMaster, isEncrypted } from './crypto'
  */
 const PLAINTEXT: Record<string, string[]> = {
   plannerEntries: ['date', 'done'],
-  goals: ['done', 'due'],
+  goals: ['done', 'due', 'horizon', 'order'],
   habits: ['icon', 'order'],
   habitLog: ['date', 'habitId'],
   trackers: ['icon', 'order'],
