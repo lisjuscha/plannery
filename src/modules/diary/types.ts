@@ -7,6 +7,8 @@ export interface DiaryEntry extends BaseDoc {
   mood?: MoodKey
   title?: string
   text: string
+  /** Optional photo as a compressed data URL (kept plaintext like closet photos). */
+  image?: string
 }
 
 export const MOODS: { key: MoodKey; label: string; labelEn: string; dot: string }[] = [

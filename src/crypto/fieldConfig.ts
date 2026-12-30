@@ -15,7 +15,7 @@ const PLAINTEXT: Record<string, string[]> = {
   habitLog: ['date', 'habitId'],
   trackers: ['icon', 'order'],
   trackerLog: ['trackerId', 'date', 'categoryId'],
-  diaryEntries: ['date', 'mood'],
+  diaryEntries: ['date', 'mood', 'image'],
   moneyTx: ['type', 'category', 'date', 'recurringId'],
   recurringTx: ['type', 'category', 'interval', 'dayOfMonth', 'startDate', 'endDate'],
   budgets: ['category'],
