@@ -34,6 +34,8 @@ export interface Meal extends BaseDoc {
   protein?: number
   carbs?: number
   fat?: number
+  /** Marked as a favourite for quick re-logging. */
+  favorite?: boolean
 }
 
 /** A water entry (one portion, e.g. 250 ml). */

@@ -32,7 +32,7 @@ const PLAINTEXT: Record<string, string[]> = {
   resetSessions: ['date', 'kind'],
   resetRoutines: ['kind'],
   water: ['date'],
-  meals: ['date'],
+  meals: ['date', 'favorite'],
 }
 
 const ALWAYS_PLAIN = new Set(['id', 'createdAt', 'updatedAt'])

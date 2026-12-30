@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Trash2, Droplet, Minus, Settings2, Utensils } from 'lucide-react'
+import { Plus, Trash2, Droplet, Minus, Settings2, Utensils, Star } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -45,6 +45,46 @@ export function Ernaehrung() {
   async function removeWater() {
     const last = todayWater[0]
     if (last) await water.remove(last.id)
+  }
+
+  // Favourites first, then recent distinct meals, for one-tap re-logging.
+  const quickItems = useMemo(() => {
+    const seen = new Set<string>()
+    const pick: Meal[] = []
+    for (const m of meals.items.filter((x) => x.favorite)) {
+      const k = m.name.toLowerCase()
+      if (!seen.has(k)) {
+        seen.add(k)
+        pick.push(m)
+      }
+    }
+    const recent = [...meals.items].sort((a, b) => (a.date < b.date ? 1 : -1))
+    for (const m of recent) {
+      if (pick.length >= 8) break
+      const k = m.name.toLowerCase()
+      if (!seen.has(k)) {
+        seen.add(k)
+        pick.push(m)
+      }
+    }
+    return pick
+  }, [meals.items])
+
+  async function relog(m: Meal) {
+    try {
+      await meals.add({ date: today, name: m.name, kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat } as Omit<Meal, 'id' | 'createdAt' | 'updatedAt'>)
+      toast(t('Mahlzeit geloggt', 'Meal logged'))
+    } catch (e) {
+      toast(e instanceof Error ? e.message : t('Fehler', 'Error'), 'error')
+    }
+  }
+
+  async function toggleFav(m: Meal) {
+    try {
+      await meals.update(m.id, { favorite: !m.favorite })
+    } catch (e) {
+      toast(e instanceof Error ? e.message : t('Fehler', 'Error'), 'error')
+    }
   }
 
   return (
@@ -100,6 +140,22 @@ export function Ernaehrung() {
           </button>
         </div>
 
+        {quickItems.length > 0 && (
+          <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
+            {quickItems.map((m) => (
+              <button
+                key={m.id}
+                onClick={() => relog(m)}
+                className="flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm text-ink hover:bg-accent-soft/50"
+              >
+                {m.favorite && <Star className="h-3.5 w-3.5 fill-accent text-accent" />}
+                {m.name}
+                <span className="text-xs text-muted tabular-nums">{Math.round(m.kcal)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         {!meals.loading && todayMeals.length === 0 && (
           <EmptyState icon={<Utensils className="h-8 w-8" />} title={t('Noch nichts geloggt', 'Nothing logged yet')} hint={t('Trag deine erste Mahlzeit für heute ein.', 'Log your first meal for today.')} />
         )}
@@ -117,6 +173,13 @@ export function Ernaehrung() {
                     {m.fat ? ` · F ${m.fat}` : ''}
                   </p>
                 </div>
+                <button
+                  className={m.favorite ? 'text-accent' : 'text-muted hover:text-accent'}
+                  aria-label={m.favorite ? t('Favorit entfernen', 'Unfavourite') : t('Als Favorit', 'Favourite')}
+                  onClick={() => toggleFav(m)}
+                >
+                  <Star className={`h-4 w-4 ${m.favorite ? 'fill-accent' : ''}`} />
+                </button>
                 <button
                   className="text-muted hover:text-red-500"
                   aria-label={t('Löschen', 'Delete')}
