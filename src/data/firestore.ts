@@ -11,7 +11,7 @@ import {
   updateDoc,
   type QueryConstraint,
 } from 'firebase/firestore'
-import { db } from '@/firebase'
+import { db } from '@/data/firebase'
 import { useAuth } from '@/auth/AuthProvider'
 import { decryptDoc, encryptDoc } from '@/crypto/fieldConfig'
 

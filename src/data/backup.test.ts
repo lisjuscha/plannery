@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 
 // parseBackup is pure, but the module imports the Firebase app; stub it out.
-vi.mock('@/firebase', () => ({ db: null }))
+vi.mock('@/data/firebase', () => ({ db: null }))
 
 import { parseBackup } from './backup'
 

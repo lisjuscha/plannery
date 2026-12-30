@@ -6,7 +6,7 @@ user-facing strings in German (see the i18n item below).
 ## Design - open discussion (with Lisa)
 - [ ] Sit down properly on **colour palettes & aesthetic combos**: which combos make the final
       set, exact colours per palette (light + dark), how faithful to the reference pins.
-      Candidates parked in `public/preview.html` (Blue Plum, Cherry Mauve, Azalea, Plum Noir,
+      Candidates parked in `design/preview.html` (Blue Plum, Cherry Mauve, Azalea, Plum Noir,
       Soft Berry). App currently ships 7 palettes; nothing new goes live until approved.
 - [ ] Same for **fonts** / decorative type: which script(s), where exactly they're used.
 

@@ -7,7 +7,7 @@ import {
   signOut as fbSignOut,
   type User,
 } from 'firebase/auth'
-import { auth, firebaseConfigured } from '@/firebase'
+import { auth, firebaseConfigured } from '@/data/firebase'
 
 interface AuthState {
   user: User | null

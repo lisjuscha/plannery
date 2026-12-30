@@ -1,6 +1,6 @@
 import { collection, getDocs, writeBatch } from 'firebase/firestore'
 import { deleteUser } from 'firebase/auth'
-import { auth, db } from '@/firebase'
+import { auth, db } from '@/data/firebase'
 import { COLLECTIONS } from './collections'
 import { clearMaster } from '@/crypto/store'
 

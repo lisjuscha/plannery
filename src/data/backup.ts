@@ -1,5 +1,5 @@
 import { collection, doc, getDocs, writeBatch } from 'firebase/firestore'
-import { db } from '@/firebase'
+import { db } from '@/data/firebase'
 import { COLLECTIONS } from './collections'
 
 const BACKUP_VERSION = 1

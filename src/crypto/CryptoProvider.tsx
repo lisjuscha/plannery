@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
-import { db } from '@/firebase'
+import { db } from '@/data/firebase'
 import { useAuth } from '@/auth/AuthProvider'
 import {
   generateMasterKey,
