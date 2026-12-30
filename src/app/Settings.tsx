@@ -366,7 +366,7 @@ function AppearanceCard() {
         ))}
       </div>
 
-      <p className="mb-2 mt-4 text-sm text-muted">{t('Farbpalette', 'Colour palette')}</p>
+      <p className="mb-2 mt-4 text-sm text-muted">{t('Farbpalette', 'Color palette')}</p>
       <div className="flex flex-wrap gap-2.5">
         {PALETTES.map((p) => (
           <button

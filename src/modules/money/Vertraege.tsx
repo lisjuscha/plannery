@@ -55,7 +55,7 @@ export function Vertraege() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-lg">
-                    {c.name} {c.cancelled && <span className="text-xs text-muted">· {t('gekündigt', 'cancelled')}</span>}
+                    {c.name} {c.cancelled && <span className="text-xs text-muted">· {t('gekündigt', 'canceled')}</span>}
                   </h3>
                   <p className="text-xs text-muted">
                     {t(c.category, CONTRACT_CATEGORY_EN[c.category] ?? c.category)} · {eur(c.amount)} {t(c.interval, INTERVAL_EN[c.interval] ?? c.interval)}
@@ -87,7 +87,7 @@ export function Vertraege() {
                   <span>
                     {passed
                       ? t(`Kündigungsfrist war am ${dl.date}`, `Notice deadline was on ${dl.date}`)
-                      : t(`Kündbar bis ${dl.date}, noch ${dl.daysLeft} Tage`, `Cancellable until ${dl.date}, ${dl.daysLeft} days left`)}
+                      : t(`Kündbar bis ${dl.date}, noch ${dl.daysLeft} Tage`, `Cancelable until ${dl.date}, ${dl.daysLeft} days left`)}
                   </span>
                 </div>
               )}
@@ -96,7 +96,7 @@ export function Vertraege() {
                 className="mt-3 text-sm text-accent hover:underline"
                 onClick={() => update(c.id, { cancelled: !c.cancelled })}
               >
-                {c.cancelled ? t('Als aktiv markieren', 'Mark as active') : t('Als gekündigt markieren', 'Mark as cancelled')}
+                {c.cancelled ? t('Als aktiv markieren', 'Mark as active') : t('Als gekündigt markieren', 'Mark as canceled')}
               </button>
             </article>
           )
@@ -202,7 +202,7 @@ function ContractForm({
         </label>
       </div>
       <p className="text-xs text-muted">
-        {t('Laufzeitende + Frist ergeben automatisch „kündbar bis" mit Erinnerung.', 'Term end + notice period automatically produce “cancellable until” with a reminder.')}
+        {t('Laufzeitende + Frist ergeben automatisch „kündbar bis" mit Erinnerung.', 'Term end + notice period automatically produce “cancelable until” with a reminder.')}
       </p>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>

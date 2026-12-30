@@ -175,7 +175,7 @@ export function Ernaehrung() {
                 </div>
                 <button
                   className={m.favorite ? 'text-accent' : 'text-muted hover:text-accent'}
-                  aria-label={m.favorite ? t('Favorit entfernen', 'Unfavourite') : t('Als Favorit', 'Favourite')}
+                  aria-label={m.favorite ? t('Favorit entfernen', 'Unfavorite') : t('Als Favorit', 'Favorite')}
                   onClick={() => toggleFav(m)}
                 >
                   <Star className={`h-4 w-4 ${m.favorite ? 'fill-accent' : ''}`} />

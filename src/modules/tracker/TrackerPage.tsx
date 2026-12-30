@@ -643,7 +643,7 @@ function CategoryRow({
           onClick={() => setPicker((p) => !p)}
           className="h-8 w-8 shrink-0 rounded-full border border-line"
           style={{ backgroundColor: category.color }}
-          aria-label={t('Farbe wählen', 'Choose colour')}
+          aria-label={t('Farbe wählen', 'Choose color')}
         />
         <input className="input flex-1" value={label} onChange={(e) => setLabel(e.target.value)} onBlur={commit} placeholder={t('Bezeichnung', 'Label')} />
         {canDelete && (

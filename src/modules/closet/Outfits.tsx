@@ -93,7 +93,7 @@ export function Outfits() {
       )}
 
       {closet.items.length > 0 && !outfits.loading && outfits.items.length === 0 && (
-        <EmptyState icon={<Layers className="h-8 w-8" />} title={t('Noch keine Outfits', 'No outfits yet')} hint={t('Stelle deine Lieblingskombinationen zusammen.', 'Put together your favourite combinations.')} />
+        <EmptyState icon={<Layers className="h-8 w-8" />} title={t('Noch keine Outfits', 'No outfits yet')} hint={t('Stelle deine Lieblingskombinationen zusammen.', 'Put together your favorite combinations.')} />
       )}
 
       <div className="space-y-4">

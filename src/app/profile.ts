@@ -5,8 +5,11 @@ import { decryptValue, encryptValue, getMaster, isEncrypted } from '@/crypto/cry
 /** Anzeigename (Begrüßung). Verschlüsselt in settings/app gespeichert — Google sieht
  *  nur Kauderwelsch. Lesen/Schreiben läuft über den Master-Key (App ist entsperrt). */
 export function useDisplayName() {
-  const { settings, set } = useAppSettings()
+  const { settings, set, loaded } = useAppSettings()
   const [name, setName] = useState('')
+  // ready = we know the final name (decrypted or confirmed absent); avoids an
+  // email-prefix flash before the encrypted name resolves.
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const raw = settings.name
@@ -15,18 +18,20 @@ export function useDisplayName() {
       const m = getMaster()
       if (m) {
         decryptValue(m, raw)
-          .then((v) => active && setName(typeof v === 'string' ? v : ''))
-          .catch(() => active && setName(''))
+          .then((v) => active && (setName(typeof v === 'string' ? v : ''), setReady(true)))
+          .catch(() => active && (setName(''), setReady(true)))
       } else {
         setName('')
+        setReady(true)
       }
     } else {
       setName(typeof raw === 'string' ? raw : '')
+      setReady(loaded)
     }
     return () => {
       active = false
     }
-  }, [settings.name])
+  }, [settings.name, loaded])
 
   async function save(n: string) {
     const trimmed = n.trim()
@@ -34,5 +39,5 @@ export function useDisplayName() {
     await set({ name: m ? await encryptValue(m, trimmed) : trimmed })
   }
 
-  return { name, save }
+  return { name, save, ready }
 }

@@ -220,7 +220,7 @@ function ItemForm({
         </label>
       </div>
       <label className="block text-sm">
-        <span className="text-muted">{t('Farbe (optional)', 'Colour (optional)')}</span>
+        <span className="text-muted">{t('Farbe (optional)', 'Color (optional)')}</span>
         <input className="input mt-1" value={color} onChange={(e) => setColor(e.target.value)} placeholder={t('z.B. beige', 'e.g. beige')} />
       </label>
       <div className="flex justify-end gap-2 pt-1">

@@ -17,8 +17,8 @@ export function Today() {
   const t = useT()
   const lang = useLang()
   const source = useAffirmationSource()
-  const { name: displayName } = useDisplayName()
-  const name = displayName || (user?.email?.split('@')[0] ?? '')
+  const { name: displayName, ready: nameReady } = useDisplayName()
+  const name = displayName || (nameReady ? (user?.email?.split('@')[0] ?? '') : '')
   const hour = new Date().getHours()
   const greeting = hour < 11 ? t('Guten Morgen', 'Good morning') : hour < 18 ? t('Hallo', 'Hello') : t('Guten Abend', 'Good evening')
 
