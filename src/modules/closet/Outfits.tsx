@@ -3,11 +3,64 @@ import { Plus, Pencil, Trash2, Layers, Check } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { Lightbox } from '@/components/ui/Lightbox'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/cn'
 import { useT } from '@/i18n'
 import { formatLong } from '@/lib/date'
-import type { ClosetItem, Outfit } from './types'
+import type { ClosetItem, ClothingCategory, Outfit } from './types'
+
+/** Which figure row each clothing category belongs to. */
+const FIGURE_SLOTS: { key: string; cats: ClothingCategory[] }[] = [
+  { key: 'top', cats: ['Oberteile', 'Jacken'] },
+  { key: 'mid', cats: ['Kleider', 'Hosen', 'Röcke'] },
+  { key: 'shoes', cats: ['Schuhe'] },
+]
+const SIDE_CATS: ClothingCategory[] = ['Accessoires', 'Sonstiges']
+
+function FigureTile({ item, onZoom }: { item: ClosetItem; onZoom: (src: string) => void }) {
+  const t = useT()
+  return (
+    <div className="h-16 w-16 overflow-hidden rounded-lg bg-surface" title={item.name}>
+      {item.image ? (
+        <button type="button" onClick={() => onZoom(item.image!)} className="block h-full w-full" aria-label={t('Bild ansehen', 'View photo')}>
+          <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
+        </button>
+      ) : (
+        <div className="flex h-full w-full items-center justify-center p-1 text-center text-[10px] text-muted">{item.name}</div>
+      )}
+    </div>
+  )
+}
+
+function FigureLayout({ items, onZoom }: { items: ClosetItem[]; onZoom: (src: string) => void }) {
+  const rows = FIGURE_SLOTS.map((slot) => ({
+    key: slot.key,
+    items: items.filter((it) => slot.cats.includes(it.category)),
+  })).filter((r) => r.items.length > 0)
+  const side = items.filter((it) => SIDE_CATS.includes(it.category))
+
+  return (
+    <div className="mt-3 flex gap-3">
+      <div className="flex flex-1 flex-col items-center gap-2">
+        {rows.map((r) => (
+          <div key={r.key} className="flex flex-wrap justify-center gap-2">
+            {r.items.map((it) => (
+              <FigureTile key={it.id} item={it} onZoom={onZoom} />
+            ))}
+          </div>
+        ))}
+      </div>
+      {side.length > 0 && (
+        <div className="flex w-16 shrink-0 flex-col gap-2 border-l border-line pl-3">
+          {side.map((it) => (
+            <FigureTile key={it.id} item={it} onZoom={onZoom} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function Outfits() {
   const t = useT()
@@ -15,6 +68,7 @@ export function Outfits() {
   const closet = useRepo<ClosetItem>('closetItems')
   const [editing, setEditing] = useState<Outfit | null>(null)
   const [creating, setCreating] = useState(false)
+  const [zoom, setZoom] = useState<string | null>(null)
 
   const itemMap = useMemo(() => new Map(closet.items.map((i) => [i.id, i])), [closet.items])
   const close = () => {
@@ -65,21 +119,13 @@ export function Outfits() {
                   </button>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {its.map((it) => (
-                  <div key={it.id} className="h-16 w-16 overflow-hidden rounded-lg bg-surface" title={it.name}>
-                    {it.image ? (
-                      <img src={it.image} alt={it.name} className="h-full w-full object-cover" />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[10px] text-muted">{it.name}</div>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <FigureLayout items={its} onZoom={setZoom} />
             </article>
           )
         })}
       </div>
+
+      {zoom && <Lightbox src={zoom} onClose={() => setZoom(null)} />}
 
       <Modal open={creating || !!editing} onClose={close} title={editing ? t('Outfit bearbeiten', 'Edit outfit') : t('Neues Outfit', 'New outfit')}>
         <OutfitForm
