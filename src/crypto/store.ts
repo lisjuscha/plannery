@@ -1,5 +1,5 @@
 /** Persistiert den (entsperrten) Master-Key pro Gerät in IndexedDB.
- *  CryptoKey wird via structured clone gespeichert — die rohen Bytes sind so nicht
+ *  CryptoKey wird via structured clone gespeichert - die rohen Bytes sind so nicht
  *  trivial aus dem Storage lesbar, und das Gerät bleibt entsperrt. „Sperren" löscht ihn. */
 
 const DB_NAME = 'plannery-crypto'

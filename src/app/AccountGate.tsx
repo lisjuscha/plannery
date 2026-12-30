@@ -198,7 +198,7 @@ function AuthScreen() {
         const authSecret = await deriveAuthSecret(mail, pw)
         justRegisteredSecret = pw
         await signUp(mail, authSecret)
-        // Encryption setup runs automatically via the setupMode effect below —
+        // Encryption setup runs automatically via the setupMode effect below -
         // no second password prompt, and the recovery key is shown once.
       } else {
         const authSecret = await deriveAuthSecret(mail, pw)

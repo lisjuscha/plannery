@@ -91,7 +91,7 @@ export function Sparen() {
         />
       </Modal>
 
-      <Modal open={!!deposit} onClose={() => setDeposit(null)} title={t(`Einzahlen – ${deposit?.title ?? ''}`, `Deposit – ${deposit?.title ?? ''}`)}>
+      <Modal open={!!deposit} onClose={() => setDeposit(null)} title={t(`Einzahlen - ${deposit?.title ?? ''}`, `Deposit - ${deposit?.title ?? ''}`)}>
         {deposit && (
           <DepositForm
             onCancel={() => setDeposit(null)}

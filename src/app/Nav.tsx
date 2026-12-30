@@ -11,7 +11,7 @@ export function Nav() {
   const items = NAV_ITEMS.filter((i) => isEnabled(prefs, i.key))
   return (
     <>
-      {/* Bottom nav (mobile) – floating liquid-glass bar */}
+      {/* Bottom nav (mobile) - floating liquid-glass bar */}
       <nav
         aria-label={t('Hauptnavigation', 'Main navigation')}
         className="fixed inset-x-0 bottom-0 z-30 md:hidden"

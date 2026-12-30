@@ -98,7 +98,7 @@ export interface Position extends BaseDoc {
 
 /**
  * English display labels. The stored values stay the German strings
- * (backward compatible — categories/types/intervals are persisted as plaintext).
+ * (backward compatible - categories/types/intervals are persisted as plaintext).
  * Keyed by the German value; display is `t(value, CATEGORY_EN[value] ?? value)`.
  */
 export const CATEGORY_EN: Record<string, string> = {

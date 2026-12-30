@@ -22,7 +22,7 @@ export interface NavItem {
   end?: boolean
 }
 
-/** Bottom bar — kept lean: home, the module hub, the tracker, and settings. */
+/** Bottom bar - kept lean: home, the module hub, the tracker, and settings. */
 export const NAV_ITEMS: NavItem[] = [
   { key: 'home', to: '/', label: 'Heute', labelEn: 'Today', icon: CalendarDays, end: true },
   { key: 'hub', to: '/uebersicht', label: 'Übersicht', labelEn: 'Overview', icon: LayoutGrid },

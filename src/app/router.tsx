@@ -4,7 +4,7 @@ import { Layout } from './Layout'
 import { Hub } from './Hub'
 import { Today } from '@/modules/planner/Today'
 
-/** Heavy modules load on demand (keeps the initial bundle — and cold start — small). */
+/** Heavy modules load on demand (keeps the initial bundle - and cold start - small). */
 const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })))
 const Tracker = lazy(() => import('@/modules/tracker/TrackerPage').then((m) => ({ default: m.Tracker })))
 const ClosetLayout = lazy(() => import('@/modules/closet/ClosetLayout').then((m) => ({ default: m.ClosetLayout })))

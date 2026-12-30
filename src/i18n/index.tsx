@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
  *   const t = useT()
  *   t('Guten Morgen', 'Good morning')
  * This keeps both languages next to the usage and makes migrating module by
- * module trivial — no central key registry to maintain.
+ * module trivial - no central key registry to maintain.
  */
 
 export type LangMode = 'system' | 'de' | 'en'

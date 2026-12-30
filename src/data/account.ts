@@ -6,7 +6,7 @@ import { clearMaster } from '@/crypto/store'
 
 /**
  * Permanently deletes the signed-in account: first all Firestore data under
- * users/{uid} (while still authenticated — the rules require it), then the local
+ * users/{uid} (while still authenticated - the rules require it), then the local
  * key material and preferences, then the auth account itself.
  *
  * Deleting the auth account may require a recent sign-in. If it does, the data is

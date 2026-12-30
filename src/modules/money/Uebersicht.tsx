@@ -35,7 +35,7 @@ export function Uebersicht() {
   const carry = useMemo(() => carryInto(items, ym), [items, ym])
   const byCat = useMemo(() => expensesByCategory(items, ym), [items, ym])
   const donut = useMemo(() => {
-    // Display copy only (never persisted) — translate category labels for the chart.
+    // Display copy only (never persisted) - translate category labels for the chart.
     const top = byCat.slice(0, TOP_N).map((d) => ({ category: t(d.category, CATEGORY_EN[d.category] ?? d.category), amount: d.amount }))
     const rest = byCat.slice(TOP_N).reduce((a, c) => a + c.amount, 0)
     return rest > 0 ? [...top, { category: t('Sonstige', 'Other'), amount: rest }] : top
@@ -106,7 +106,7 @@ export function Uebersicht() {
         </button>
       </div>
 
-      {/* Expenses by category – donut + legend */}
+      {/* Expenses by category - donut + legend */}
       {donut.length > 0 && (
         <div className="card mb-5 p-5">
           <h3 className="mb-3 text-sm font-medium text-muted">{t('Ausgaben nach Kategorie', 'Expenses by category')}</h3>

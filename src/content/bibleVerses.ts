@@ -1,5 +1,5 @@
 /** Encouraging Bible verses, optional source for the home affirmation.
- *  German wording = Luther 1912, English = KJV — both public domain. */
+ *  German wording = Luther 1912, English = KJV - both public domain. */
 export interface Verse {
   de: { text: string; ref: string }
   en: { text: string; ref: string }

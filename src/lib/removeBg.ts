@@ -1,6 +1,6 @@
 /**
  * On-device background removal for closet items. Runs entirely in the browser
- * (@imgly/background-removal, WASM) — the photo never leaves the device; only the
+ * (@imgly/background-removal, WASM) - the photo never leaves the device; only the
  * model weights are fetched once from a CDN. Returns a transparent PNG data URL,
  * downscaled to fit comfortably inside a Firestore document (< 1 MiB).
  */

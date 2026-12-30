@@ -75,7 +75,7 @@ const cookFor = (style: Style): { verb: string; finish: string } =>
     },
   })[style]
 
-/** Builds a recipe suggestion from the ingredient pool — rule-based, deterministic per call (with randomness). */
+/** Builds a recipe suggestion from the ingredient pool - rule-based, deterministic per call (with randomness). */
 export function generateRecipe(pool: Ingredient[], style: Style, mealType: MealType): GenRecipe | null {
   if (pool.length === 0) return null
   const items: GenItem[] = []

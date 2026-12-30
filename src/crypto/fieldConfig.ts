@@ -5,7 +5,7 @@ import { decryptValue, encryptValue, getMaster, isEncrypted } from './crypto'
  * und Kurs-Abruf). Alles andere wird clientseitig verschlüsselt. createdAt/updatedAt/id
  * werden separat gesetzt und bleiben immer lesbar.
  *
- * Hinweis: closetItems.image bleibt lesbar — verschlüsselt würde ein Foto die
+ * Hinweis: closetItems.image bleibt lesbar - verschlüsselt würde ein Foto die
  * 1-MiB-Dokumentgrenze sprengen (ein Kleidungsfoto ist zudem wenig sensibel).
  */
 const PLAINTEXT: Record<string, string[]> = {
@@ -59,7 +59,7 @@ export async function decryptDoc(data: Record<string, unknown>): Promise<Record<
       try {
         out[k] = await decryptValue(master, v)
       } catch {
-        out[k] = null // falscher/fehlender Schlüssel — Feld unlesbar
+        out[k] = null // falscher/fehlender Schlüssel - Feld unlesbar
       }
     } else {
       out[k] = v

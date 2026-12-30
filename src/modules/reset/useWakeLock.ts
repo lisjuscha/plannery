@@ -17,7 +17,7 @@ export function useWakeLock() {
       const nav = navigator as unknown as { wakeLock?: { request: (t: string) => Promise<WakeLockSentinelLike> } }
       if (nav.wakeLock) ref.current = await nav.wakeLock.request('screen')
     } catch {
-      /* not supported / denied — non-critical */
+      /* not supported / denied - non-critical */
     }
   }, [])
 

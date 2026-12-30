@@ -49,7 +49,7 @@ export function Tracker() {
     if (!selectedId && trackers[0]) setSelectedId(trackers[0].id)
   }, [trackers, selectedId])
 
-  // All logged values for the selected tracker (keyed by date) — covers any view.
+  // All logged values for the selected tracker (keyed by date) - covers any view.
   const valueByDate = useMemo(() => {
     const m = new Map<string, string>()
     if (selected) {
@@ -85,7 +85,7 @@ export function Tracker() {
       ? String(year)
       : view === 'month'
         ? `${MONTHS[lang][month0]} ${year}`
-        : `${weekStart.getDate()}.–${weekEnd.getDate()}. ${MONTHS[lang][weekEnd.getMonth()].slice(0, 3)}`
+        : `${weekStart.getDate()}.-${weekEnd.getDate()}. ${MONTHS[lang][weekEnd.getMonth()].slice(0, 3)}`
 
   async function setCell(date: string, categoryId: string | null) {
     if (!selected) return

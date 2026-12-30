@@ -16,7 +16,7 @@ function emit() {
   listeners.forEach((l) => l(toasts))
 }
 
-/** Von überall aufrufbar — auch außerhalb von Komponenten. */
+/** Von überall aufrufbar - auch außerhalb von Komponenten. */
 export function toast(msg: string, kind: Kind = 'success') {
   const id = ++seq
   toasts = [...toasts, { id, msg, kind }]

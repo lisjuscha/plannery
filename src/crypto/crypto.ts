@@ -2,7 +2,7 @@
  * Clientseitige Ende-zu-Ende-Verschlüsselung (WebCrypto).
  *
  * Modell: ein zufälliger **Master-Key** verschlüsselt alle Inhalte. Der Master-Key
- * wird doppelt „eingewickelt" gespeichert — mit einem aus der Passphrase abgeleiteten
+ * wird doppelt „eingewickelt" gespeichert - mit einem aus der Passphrase abgeleiteten
  * Schlüssel UND mit einem aus dem Recovery-Key abgeleiteten Schlüssel. In Firebase
  * liegen nur diese verschlüsselten Pakete + Zufalls-Salts; Google kann nichts öffnen.
  */

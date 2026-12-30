@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAppSettings } from '@/data/firestore'
 import { decryptValue, encryptValue, getMaster, isEncrypted } from '@/crypto/crypto'
 
-/** Anzeigename (Begrüßung). Verschlüsselt in settings/app gespeichert — Google sieht
+/** Anzeigename (Begrüßung). Verschlüsselt in settings/app gespeichert - Google sieht
  *  nur Kauderwelsch. Lesen/Schreiben läuft über den Master-Key (App ist entsperrt). */
 export function useDisplayName() {
   const { settings, set, loaded } = useAppSettings()

@@ -154,7 +154,7 @@ function ItemForm({
       // Background removal can fail (e.g. model load) → fall back to the plain photo.
       try {
         setImage(await compressImage(file))
-        if (cutout) toast(t('Freistellen nicht möglich — Foto unverändert übernommen.', 'Couldn’t cut out — kept the plain photo.'))
+        if (cutout) toast(t('Freistellen nicht möglich - Foto unverändert übernommen.', 'Couldn’t cut out - kept the plain photo.'))
       } catch {
         toast(t('Bild konnte nicht verarbeitet werden', 'Could not process image'), 'error')
       }

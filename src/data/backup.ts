@@ -36,7 +36,7 @@ export interface ParsedBackup {
   total: number
 }
 
-/** Backup-Datei prüfen und Zählung zurückgeben — ohne etwas zu schreiben. */
+/** Backup-Datei prüfen und Zählung zurückgeben - ohne etwas zu schreiben. */
 export function parseBackup(text: string): ParsedBackup {
   let parsed: BackupFile
   try {
