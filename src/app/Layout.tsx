@@ -13,7 +13,7 @@ export function Layout() {
     <div className="flex h-dvh flex-col md:pl-56">
       <header
         className="shrink-0 flex items-center border-b border-line bg-cream px-4 pb-3 md:px-8"
-        style={{ paddingTop: 'max(0.4rem, calc(env(safe-area-inset-top) - 0.4rem))' }}
+        style={{ paddingTop: 'max(0.4rem, env(safe-area-inset-top))' }}
       >
         <p className="font-script text-2xl text-accent md:hidden">Plannery</p>
       </header>
