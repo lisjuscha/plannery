@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/i18n'
 import { compressImage } from '@/lib/image'
+import { removeBg } from '@/lib/removeBg'
 import { Lightbox } from '@/components/ui/Lightbox'
 import {
   CLOTHING_CATEGORIES,
@@ -68,7 +69,7 @@ export function Teile() {
             <div className="aspect-square bg-surface">
               {it.image ? (
                 <button type="button" onClick={() => setZoom(it.image!)} className="block h-full w-full" aria-label={t('Bild ansehen', 'View photo')}>
-                  <img src={it.image} alt={it.name} className="h-full w-full object-cover" />
+                  <img src={it.image} alt={it.name} className="h-full w-full object-contain" />
                 </button>
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-line">
@@ -141,15 +142,22 @@ function ItemForm({
   const [season, setSeason] = useState<Season | ''>(item?.season ?? '')
   const [image, setImage] = useState<string | undefined>(item?.image)
   const [busy, setBusy] = useState(false)
+  const [cutout, setCutout] = useState(true)
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
     setBusy(true)
     try {
-      setImage(await compressImage(file))
+      setImage(cutout ? await removeBg(file) : await compressImage(file))
     } catch {
-      toast(t('Bild konnte nicht verarbeitet werden', 'Could not process image'), 'error')
+      // Background removal can fail (e.g. model load) → fall back to the plain photo.
+      try {
+        setImage(await compressImage(file))
+        if (cutout) toast(t('Freistellen nicht möglich — Foto unverändert übernommen.', 'Couldn’t cut out — kept the plain photo.'))
+      } catch {
+        toast(t('Bild konnte nicht verarbeitet werden', 'Could not process image'), 'error')
+      }
     } finally {
       setBusy(false)
     }
@@ -172,7 +180,7 @@ function ItemForm({
       <div className="flex items-center gap-3">
         <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface">
           {image ? (
-            <img src={image} alt="" className="h-full w-full object-cover" />
+            <img src={image} alt="" className="h-full w-full object-contain" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-line">
               <Shirt className="h-8 w-8" />
@@ -180,10 +188,14 @@ function ItemForm({
           )}
         </div>
         <label className="btn-ghost cursor-pointer">
-          <ImagePlus className="h-4 w-4" /> {busy ? t('Lädt…', 'Loading…') : image ? t('Foto ändern', 'Change photo') : t('Foto wählen', 'Choose photo')}
-          <input type="file" accept="image/*" hidden onChange={onFile} />
+          <ImagePlus className="h-4 w-4" /> {busy ? t('Verarbeite…', 'Processing…') : image ? t('Foto ändern', 'Change photo') : t('Foto wählen', 'Choose photo')}
+          <input type="file" accept="image/*" hidden onChange={onFile} disabled={busy} />
         </label>
       </div>
+      <label className="flex items-center gap-2 text-sm text-muted">
+        <input type="checkbox" checked={cutout} onChange={(e) => setCutout(e.target.checked)} className="h-4 w-4 accent-accent" />
+        {t('Hintergrund automatisch entfernen', 'Remove background automatically')}
+      </label>
       <label className="block text-sm">
         <span className="text-muted">{t('Name', 'Name')}</span>
         <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder={t('z.B. Leinenhemd beige', 'e.g. beige linen shirt')} />
