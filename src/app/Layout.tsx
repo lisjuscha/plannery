@@ -10,7 +10,10 @@ export function Layout() {
 
   return (
     <div className="min-h-dvh md:pl-56">
-      <header className="sticky top-0 z-20 flex items-center border-b border-line bg-cream/90 px-4 py-3 backdrop-blur md:px-8">
+      <header
+        className="sticky top-0 z-20 flex items-center border-b border-line bg-cream px-4 pb-3 md:px-8"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
         <p className="font-script text-2xl text-accent md:hidden">Plannery</p>
       </header>
 

@@ -181,8 +181,9 @@
   }
   body {
     @apply bg-cream text-ink font-sans antialiased;
-    /* Safe-Area für iPhone-Notch/Homescreen-PWA */
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    /* Safe-Area links/rechts/unten; oben übernimmt der Header, damit kein Farbsprung entsteht. */
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    overscroll-behavior-y: none;
   }
   /* Mindestens 16px → Safari zoomt beim Fokus nicht hinein. */
   input,

@@ -17,7 +17,7 @@ export function Nav() {
         className="fixed inset-x-0 bottom-0 z-30 md:hidden"
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       >
-        <ul className="mx-3 flex items-stretch justify-between rounded-2xl border border-line/60 bg-card/70 px-1 shadow-soft backdrop-blur-xl backdrop-saturate-150">
+        <ul className="mx-3 flex items-stretch justify-between rounded-full border border-white/25 bg-card/55 px-1.5 shadow-lg ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-150">
           {items.map((item) => (
             <li key={item.to} className="flex-1">
               <NavLink
