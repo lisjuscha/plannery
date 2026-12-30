@@ -45,18 +45,16 @@ export function Today() {
         <h1 className="mt-1 text-lg text-ink/80">{formatLong(todayKey())}</h1>
       </div>
 
-      <div className="card mt-5 flex items-center gap-3 p-5">
-        <div className="flex-1">
-          <p className="text-lg italic">{current.text}</p>
-          {current.ref && <p className="mt-1 text-xs text-muted">{current.ref}</p>}
-        </div>
+      <div className="card relative mt-5 p-5 text-center">
         <button
           onClick={() => setAff((a) => a + 1)}
-          className="btn-ghost shrink-0 !px-2"
+          className="absolute right-3 top-3 text-muted/60 transition-colors hover:text-accent"
           aria-label={source === 'bible' ? t('Anderer Vers', 'Another verse') : t('Andere Affirmation', 'Another affirmation')}
         >
-          <RefreshCw className="h-4 w-4" />
+          <RefreshCw className="h-3.5 w-3.5" />
         </button>
+        <p className="mx-auto max-w-sm font-serif text-base italic leading-relaxed text-ink/80">{current.text}</p>
+        {current.ref && <p className="mt-2 text-[11px] uppercase tracking-[0.15em] text-muted">{current.ref}</p>}
       </div>
 
       <Habits />
