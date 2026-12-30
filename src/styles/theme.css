@@ -178,12 +178,15 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     touch-action: manipulation;
+    overflow: hidden;
   }
   body {
     @apply bg-cream text-ink font-sans antialiased;
     /* Safe-Area links/rechts/unten; oben übernimmt der Header, damit kein Farbsprung entsteht. */
     padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
     overscroll-behavior-y: none;
+    /* Dokument nicht scrollbar: nur der innere main-Container scrollt (kurze Seiten dürfen nicht als Ganzes ziehen). */
+    overflow: hidden;
   }
   /* Mindestens 16px → Safari zoomt beim Fokus nicht hinein. */
   input,

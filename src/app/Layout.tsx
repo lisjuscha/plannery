@@ -11,7 +11,7 @@ export function Layout() {
 
   return (
     <div className="flex h-dvh flex-col md:pl-56">
-      <main className="min-h-0 flex-1 overflow-y-auto overscroll-none">
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-none" style={{ WebkitOverflowScrolling: 'touch' }}>
         <header
           className="sticky top-0 z-20 border-b border-line bg-cream px-4 pb-3 md:px-8"
           style={{ paddingTop: 'max(0.4rem, env(safe-area-inset-top))' }}
