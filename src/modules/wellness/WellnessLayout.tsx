@@ -14,8 +14,8 @@ export function WellnessLayout() {
   return (
     <section>
       <div className="mb-4">
-        <h1 className="text-3xl">Wellness</h1>
-        <p className="mt-1 text-sm text-muted">{t('Ernährung & Sport', 'Nutrition & fitness')}</p>
+        <h1 className="text-3xl">{t('Küche', 'Kitchen')}</h1>
+        <p className="mt-1 text-sm text-muted">{t('Essen, Rezepte & Einkauf', 'Food, recipes & shopping')}</p>
       </div>
 
       <div className="mb-5 -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">

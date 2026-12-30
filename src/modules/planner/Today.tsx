@@ -53,7 +53,7 @@ export function Today() {
         >
           <RefreshCw className="h-3.5 w-3.5" />
         </button>
-        <p className="mx-auto max-w-sm font-serif text-base italic leading-relaxed text-ink/80">{current.text}</p>
+        <p className="mx-auto max-w-sm font-serif text-base leading-relaxed text-ink/80">{current.text}</p>
         {current.ref && <p className="mt-2 text-[11px] uppercase tracking-[0.15em] text-muted">{current.ref}</p>}
       </div>
 
