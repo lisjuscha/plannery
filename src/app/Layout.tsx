@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import { Nav } from './Nav'
 import { Toaster } from '@/components/ui/toast'
 import { UpdatePrompt } from './UpdatePrompt'
+import { AppearanceSync } from './AppearanceSync'
 import { useT } from '@/i18n'
 
 export function Layout() {
@@ -26,6 +27,7 @@ export function Layout() {
       <Nav />
       <Toaster />
       <UpdatePrompt />
+      <AppearanceSync />
     </div>
   )
 }

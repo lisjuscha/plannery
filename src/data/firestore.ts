@@ -105,14 +105,18 @@ export async function removeItem(uid: string, name: string, id: string) {
 export function useAppSettings() {
   const { user } = useAuth()
   const [settings, setSettings] = useState<Record<string, unknown>>({})
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     if (!user || !db) {
       setSettings({})
+      setLoaded(false)
       return
     }
+    setLoaded(false)
     return onSnapshot(doc(db, 'users', user.uid, 'settings', 'app'), (snap) => {
       setSettings(snap.data() ?? {})
+      setLoaded(true)
     })
   }, [user?.uid])
 
@@ -121,7 +125,7 @@ export function useAppSettings() {
     await setDoc(doc(db, 'users', user.uid, 'settings', 'app'), patch, { merge: true })
   }
 
-  return { settings, set }
+  return { settings, set, loaded }
 }
 export function useRepo<T extends BaseDoc>(
   name: string,
