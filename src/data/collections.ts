@@ -8,6 +8,7 @@ export const COLLECTIONS = [
   'trackerLog',
   'diaryEntries',
   'moneyTx',
+  'recurringTx',
   'savingsGoals',
   'budgets',
   'closetItems',

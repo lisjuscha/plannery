@@ -1,5 +1,5 @@
 import { addDays, formatMonth, monthKey, parseKey, todayKey } from '@/lib/date'
-import type { Contract, Tx } from './types'
+import type { Contract, Interval, RecurringTx, Tx } from './types'
 
 export const txMonth = (t: Tx) => t.date.slice(0, 7)
 
@@ -41,6 +41,50 @@ export function shiftMonth(ym: string, delta: number): string {
 export function monthLabel(ym: string): string {
   const [y, m] = ym.split('-').map(Number)
   return formatMonth(y, m - 1)
+}
+
+/** Days in a month (ym = YYYY-MM). */
+function daysInYm(ym: string): number {
+  const [y, m] = ym.split('-').map(Number)
+  return new Date(y, m, 0).getDate()
+}
+
+/** Carried balance: net of all income minus expenses booked strictly before `ym`. */
+export function carryInto(txs: Tx[], ym: string): number {
+  let bal = 0
+  for (const t of txs) {
+    if (txMonth(t) < ym) bal += t.type === 'income' ? t.amount : -t.amount
+  }
+  return bal
+}
+
+const INTERVAL_MONTHS: Record<Interval, number> = {
+  monatlich: 1,
+  vierteljährlich: 3,
+  halbjährlich: 6,
+  jährlich: 12,
+}
+
+export interface RecurringDue {
+  rec: RecurringTx
+  date: string // YYYY-MM-DD the occurrence falls on
+}
+
+/** Recurring templates whose interval lands in `ym`, with the occurrence date. */
+export function recurringDueInMonth(recs: RecurringTx[], ym: string): RecurringDue[] {
+  const [y, m] = ym.split('-').map(Number) // m = 1..12
+  const out: RecurringDue[] = []
+  for (const r of recs) {
+    const startYm = r.startDate.slice(0, 7)
+    if (ym < startYm) continue
+    if (r.endDate && ym > r.endDate.slice(0, 7)) continue
+    const [sy, sm] = startYm.split('-').map(Number)
+    const monthsSince = (y - sy) * 12 + (m - sm)
+    if (monthsSince % INTERVAL_MONTHS[r.interval] !== 0) continue
+    const day = Math.min(r.dayOfMonth, daysInYm(ym))
+    out.push({ rec: r, date: `${ym}-${String(day).padStart(2, '0')}` })
+  }
+  return out
 }
 
 /** Days until the notice deadline (termEnd − noticeDays). Null if not computable. */

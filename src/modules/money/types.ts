@@ -8,6 +8,21 @@ export interface Tx extends BaseDoc {
   category: string
   date: string // YYYY-MM-DD
   note?: string
+  /** Set when this booking was generated from a recurring template (dedup key). */
+  recurringId?: string
+}
+
+/** Template for a recurring income/expense, materialised into a Tx per occurrence. */
+export interface RecurringTx extends BaseDoc {
+  type: TxType
+  amount: number
+  category: string
+  interval: Interval
+  /** Day of month the charge falls on (clamped to the month length). */
+  dayOfMonth: number
+  startDate: string // YYYY-MM-DD
+  endDate?: string // YYYY-MM-DD
+  note?: string
 }
 
 export interface Budget extends BaseDoc {
