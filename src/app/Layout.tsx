@@ -13,9 +13,9 @@ export function Layout() {
     <div className="flex h-dvh flex-col md:pl-56">
       <header
         className="shrink-0 flex items-center border-b border-line bg-cream px-4 pb-3 md:px-8"
-        style={{ paddingTop: 'max(0.4rem, env(safe-area-inset-top))', transform: 'translateZ(0)', isolation: 'isolate' }}
+        style={{ paddingTop: 'max(0.4rem, env(safe-area-inset-top))' }}
       >
-        <p className="pt-2 font-script text-2xl text-accent md:hidden">Plannery</p>
+        <p className="pt-2 text-xl font-semibold tracking-[0.1em] text-accent md:hidden">PLANNERY</p>
       </header>
 
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
