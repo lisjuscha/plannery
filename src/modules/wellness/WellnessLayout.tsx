@@ -9,7 +9,6 @@ export function WellnessLayout() {
     { to: '/wellness/wochenplan', label: t('Wochenplan', 'Weekly plan') },
     { to: '/wellness/zutaten', label: t('Zutaten', 'Ingredients') },
     { to: '/wellness/rezepte', label: t('Rezepte', 'Recipes') },
-    { to: '/wellness/workouts', label: t('Workouts', 'Workouts') },
     { to: '/wellness/einkauf', label: t('Einkauf', 'Shopping') },
   ]
   return (

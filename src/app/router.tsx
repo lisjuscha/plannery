@@ -16,8 +16,8 @@ const Ernaehrung = lazy(() => import('@/modules/wellness/Ernaehrung').then((m) =
 const Wochenplan = lazy(() => import('@/modules/wellness/Wochenplan').then((m) => ({ default: m.Wochenplan })))
 const Zutaten = lazy(() => import('@/modules/wellness/Zutaten').then((m) => ({ default: m.Zutaten })))
 const Rezepte = lazy(() => import('@/modules/wellness/Rezepte').then((m) => ({ default: m.Rezepte })))
-const Workouts = lazy(() => import('@/modules/wellness/Workouts').then((m) => ({ default: m.Workouts })))
 const Einkauf = lazy(() => import('@/modules/wellness/Einkauf').then((m) => ({ default: m.Einkauf })))
+const SportWorkouts = lazy(() => import('@/modules/sport/Workouts').then((m) => ({ default: m.Workouts })))
 const MoneyLayout = lazy(() => import('@/modules/money/MoneyLayout').then((m) => ({ default: m.MoneyLayout })))
 const Uebersicht = lazy(() => import('@/modules/money/Uebersicht').then((m) => ({ default: m.Uebersicht })))
 const BudgetTab = lazy(() => import('@/modules/money/Budget').then((m) => ({ default: m.BudgetTab })))
@@ -59,7 +59,6 @@ const routes: RouteObject[] = [
           { path: 'wochenplan', element: <Wochenplan /> },
           { path: 'zutaten', element: <Zutaten /> },
           { path: 'rezepte', element: <Rezepte /> },
-          { path: 'workouts', element: <Workouts /> },
           { path: 'einkauf', element: <Einkauf /> },
         ],
       },
@@ -88,6 +87,7 @@ const routes: RouteObject[] = [
       },
       { path: 'diary', element: <Diary /> },
       { path: 'ziele', element: <GoalsPage /> },
+      { path: 'sport', element: <SportWorkouts /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

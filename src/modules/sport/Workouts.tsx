@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Dumbbell, Clock } from 'lucide-react'
+import { Plus, Pencil, Trash2, Dumbbell, Clock, Sparkles, X } from 'lucide-react'
 import { useRepo } from '@/data/firestore'
+import { Page } from '@/components/ui/Page'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
 import { formatLong } from '@/lib/date'
 import { useT } from '@/i18n'
-import type { Workout } from './types'
+import type { Workout } from '@/modules/wellness/types'
+import { WORKOUT_PRESETS, type WorkoutPreset } from './presets'
 
 const TYPES = ['Kraft', 'Cardio', 'Yoga', 'Pilates', 'Laufen', 'Mobility', 'Sonstiges']
 
@@ -21,15 +23,30 @@ const WORKOUT_TYPE_EN: Record<string, string> = {
   Sonstiges: 'Other',
 }
 
+type WorkoutData = Omit<Workout, 'id' | 'createdAt' | 'updatedAt'>
+
 export function Workouts() {
   const t = useT()
   const { items, loading, add, update, remove } = useRepo<Workout>('workouts')
   const [editing, setEditing] = useState<Workout | null>(null)
   const [creating, setCreating] = useState(false)
+  const [presets, setPresets] = useState(false)
+
+  async function addPreset(p: WorkoutPreset) {
+    try {
+      await add({ title: p.title, type: p.type, durationMin: p.durationMin, notes: p.notes } as WorkoutData)
+      toast(t('Workout hinzugefügt', 'Workout added'))
+    } catch (e) {
+      toast(e instanceof Error ? e.message : t('Fehler', 'Error'), 'error')
+    }
+  }
 
   return (
-    <div>
-      <div className="mb-4 flex justify-end">
+    <Page title="Sport" subtitle={t('Training planen und tracken', 'Plan and track your training')}>
+      <div className="mb-4 flex justify-end gap-2">
+        <button className="btn-ghost" onClick={() => setPresets(true)}>
+          <Sparkles className="h-4 w-4" /> {t('Starter laden', 'Load starters')}
+        </button>
         <button className="btn-primary" onClick={() => setCreating(true)}>
           <Plus className="h-4 w-4" /> {t('Workout', 'Workout')}
         </button>
@@ -39,7 +56,7 @@ export function Workouts() {
         <EmptyState
           icon={<Dumbbell className="h-8 w-8" />}
           title={t('Noch keine Workouts', 'No workouts yet')}
-          hint={t('Plane dein Training: Kraft, Cardio, Yoga und mehr.', 'Plan your training: strength, cardio, yoga and more.')}
+          hint={t('Plane dein Training oder lade dir ein paar Starter.', 'Plan your training or load a few starters.')}
         />
       )}
 
@@ -63,11 +80,7 @@ export function Workouts() {
                 <button className="btn-ghost !px-2" aria-label={t('Bearbeiten', 'Edit')} onClick={() => setEditing(w)}>
                   <Pencil className="h-4 w-4" />
                 </button>
-                <button
-                  className="btn-ghost !px-2 text-muted hover:text-red-500"
-                  aria-label={t('Löschen', 'Delete')}
-                  onClick={() => remove(w.id)}
-                >
+                <button className="btn-ghost !px-2 text-muted hover:text-red-500" aria-label={t('Löschen', 'Delete')} onClick={() => remove(w.id)}>
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -105,11 +118,49 @@ export function Workouts() {
           }}
         />
       </Modal>
-    </div>
+
+      {presets && <PresetSheet onAdd={addPreset} onClose={() => setPresets(false)} />}
+    </Page>
   )
 }
 
-type WorkoutData = Omit<Workout, 'id' | 'createdAt' | 'updatedAt'>
+function PresetSheet({ onAdd, onClose }: { onAdd: (p: WorkoutPreset) => void; onClose: () => void }) {
+  const t = useT()
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+      <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-5 pb-8 shadow-soft sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-xl">{t('Starter-Workouts', 'Starter workouts')}</h3>
+          <button onClick={onClose} className="btn-ghost !px-2" aria-label={t('Schließen', 'Close')}>
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <p className="mb-3 text-sm text-muted">{t('Tippe ein Workout an, um es zu übernehmen.', 'Tap a workout to add it.')}</p>
+        <div className="space-y-2">
+          {WORKOUT_PRESETS.map((p) => (
+            <button
+              key={p.title}
+              onClick={() => onAdd(p)}
+              className="flex w-full items-center gap-3 rounded-xl border border-line p-3 text-left transition-colors hover:bg-accent-soft/50"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft/60 text-accent">
+                <Dumbbell className="h-5 w-5" strokeWidth={1.75} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">{p.title}</span>
+                <span className="block text-xs text-muted">
+                  {p.type ? t(p.type, WORKOUT_TYPE_EN[p.type] ?? p.type) : ''}
+                  {p.durationMin ? ` · ${p.durationMin} min` : ''}
+                </span>
+              </span>
+              <Plus className="h-4 w-4 shrink-0 text-accent" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function WorkoutForm({
   workout,
@@ -159,13 +210,7 @@ function WorkoutForm({
         </label>
         <label className="block text-sm">
           <span className="text-muted">{t('Dauer (min)', 'Duration (min)')}</span>
-          <input
-            type="number"
-            min="1"
-            className="input mt-1"
-            value={duration}
-            onChange={(e) => setDuration(e.target.value)}
-          />
+          <input type="number" min="1" className="input mt-1" value={duration} onChange={(e) => setDuration(e.target.value)} />
         </label>
       </div>
       <label className="block text-sm">
