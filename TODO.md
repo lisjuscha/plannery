@@ -10,6 +10,23 @@ user-facing strings in German (see the i18n item below).
       Soft Berry). App currently ships 7 palettes; nothing new goes live until approved.
 - [ ] Same for **fonts** / decorative type: which script(s), where exactly they're used.
 
+## Usage-feedback overhaul (Dec 2026) — shipped
+Plan: `~/.claude/plans/keen-booping-sketch.md`. All packages live:
+- [x] A — status bar / dynamic-island strip always the palette colour (solid header).
+- [x] B — appearance (mode/palette/font/lang/prefs) synced to Firestore, hydrated on login.
+- [x] C — liquid-glass nav rounder & glassier.
+- [x] D — closet: on-device background removal (`removeBg.ts`) + tap item photo → Lightbox.
+- [x] E — outfits rendered in a fixed figure layout (tops/dress/shoes/accessories).
+- [x] F — goals moved to their own `/ziele` module (horizons, subtasks, progress, filters).
+- [x] G — money: recurring entries (`recurringTx`) + carried-over/running balance.
+- [x] H — tracker: year / month / week view switch.
+- [x] I — meals: favourites + one-tap re-log of favourites/recent.
+- [x] J — sport its own `/sport` module (moved out of Wellness) + starter workouts.
+- [x] K — diary redesigned as a Cove-style masonry feed with photos, search, filter chips.
+- [ ] Follow-ups to confirm on device: materialise-recurring dedup across months; reset-routine
+      presets (only workout presets seeded so far); verify photo-heavy diary stays under the
+      1-MiB doc limit.
+
 ## Repo / documentation
 - [ ] Add **screenshots or a short walkthrough video** of the app to the README — deferred by
       Lisa until the app is truly final and we're happy with it.
