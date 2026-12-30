@@ -69,7 +69,7 @@ export function Settings() {
   }
 
   return (
-    <Page title={t('Einstellungen', 'Settings')} subtitle={user?.email ?? undefined}>
+    <Page title={t('Einstellungen', 'Settings')}>
       <div className="space-y-4">
         <ProfileCard />
         <AppearanceCard />
