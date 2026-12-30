@@ -218,8 +218,37 @@ export const TRACKER_PRESETS: TrackerPreset[] = [
 const MONTH_LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 export { MONTH_LETTERS }
 
+/** Weekday headers (Monday-first) and month names, per language. */
+export const WEEKDAYS: Record<'de' | 'en', string[]> = {
+  de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+  en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+}
+export const MONTHS: Record<'de' | 'en', string[]> = {
+  de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+}
+
 export function daysInMonth(year: number, month0: number): number {
   return new Date(year, month0 + 1, 0).getDate()
+}
+
+/** Local YYYY-MM-DD for a Date. */
+export function ymd(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Monday 00:00 of the week containing `d`. */
+export function startOfWeek(d: Date): Date {
+  const x = new Date(d)
+  const offset = (x.getDay() + 6) % 7 // 0 = Monday
+  x.setDate(x.getDate() - offset)
+  x.setHours(0, 0, 0, 0)
+  return x
+}
+
+/** Weekday index (0 = Monday) of the first day of a month. */
+export function firstWeekday(year: number, month0: number): number {
+  return (new Date(year, month0, 1).getDay() + 6) % 7
 }
 
 /** YYYY-MM-DD für Jahr/Monat(0)/Tag. */

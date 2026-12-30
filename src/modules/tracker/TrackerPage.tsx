@@ -4,7 +4,8 @@ import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight, X } from 'lucide-react
 import { Page } from '@/components/ui/Page'
 import { useRepo } from '@/data/firestore'
 import { toast } from '@/components/ui/toast'
-import { useT } from '@/i18n'
+import { useT, useLang } from '@/i18n'
+import { cn } from '@/lib/cn'
 import { formatLong } from '@/lib/date'
 import {
   type Tracker as TrackerDoc,
@@ -16,19 +17,28 @@ import {
   TRACKER_COLORS,
   TRACKER_PRESETS,
   MONTH_LETTERS,
+  WEEKDAYS,
+  MONTHS,
   daysInMonth,
+  firstWeekday,
+  startOfWeek,
+  ymd,
   cellKey,
   withIds,
 } from './tracker'
 
+type TrackerView = 'year' | 'month' | 'week'
+
 export function Tracker() {
   const t = useT()
+  const lang = useLang()
   const trackersRepo = useRepo<TrackerDoc>('trackers', [orderBy('order', 'asc')])
   const logRepo = useRepo<TrackerLog>('trackerLog')
   const trackers = trackersRepo.items
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [year, setYear] = useState(new Date().getFullYear())
+  const [view, setView] = useState<TrackerView>('year')
+  const [cursor, setCursor] = useState(() => new Date())
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(false)
   const [cellDate, setCellDate] = useState<string | null>(null)
@@ -39,22 +49,43 @@ export function Tracker() {
     if (!selectedId && trackers[0]) setSelectedId(trackers[0].id)
   }, [trackers, selectedId])
 
-  const prefix = `${year}-`
+  // All logged values for the selected tracker (keyed by date) — covers any view.
   const valueByDate = useMemo(() => {
     const m = new Map<string, string>()
     if (selected) {
       for (const l of logRepo.items) {
-        if (l.trackerId === selected.id && l.date.startsWith(prefix)) m.set(l.date, l.categoryId)
+        if (l.trackerId === selected.id) m.set(l.date, l.categoryId)
       }
     }
     return m
-  }, [logRepo.items, selected?.id, prefix])
+  }, [logRepo.items, selected?.id])
 
   const catById = useMemo(() => {
     const m = new Map<string, Category>()
     if (selected) for (const c of selected.categories) m.set(c.id, c)
     return m
   }, [selected])
+
+  const year = cursor.getFullYear()
+  const month0 = cursor.getMonth()
+  const weekStart = startOfWeek(cursor)
+  const weekEnd = new Date(weekStart)
+  weekEnd.setDate(weekEnd.getDate() + 6)
+
+  function step(dir: number) {
+    const d = new Date(cursor)
+    if (view === 'year') d.setFullYear(d.getFullYear() + dir)
+    else if (view === 'month') d.setMonth(d.getMonth() + dir)
+    else d.setDate(d.getDate() + dir * 7)
+    setCursor(d)
+  }
+
+  const headerLabel =
+    view === 'year'
+      ? String(year)
+      : view === 'month'
+        ? `${MONTHS[lang][month0]} ${year}`
+        : `${weekStart.getDate()}.–${weekEnd.getDate()}. ${MONTHS[lang][weekEnd.getMonth()].slice(0, 3)}`
 
   async function setCell(date: string, categoryId: string | null) {
     if (!selected) return
@@ -166,31 +197,42 @@ export function Tracker() {
 
           {selected && (
             <div className="card p-5">
-              {/* header: year switcher + edit */}
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setYear((y) => y - 1)}
-                    className="btn-ghost !px-2"
-                    aria-label={t('Jahr zurück', 'Previous year')}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <span className="min-w-[3.5rem] text-center text-lg font-medium">{year}</span>
-                  <button
-                    onClick={() => setYear((y) => y + 1)}
-                    className="btn-ghost !px-2"
-                    aria-label={t('Jahr vor', 'Next year')}
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
+              {/* view switch + edit */}
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="inline-flex rounded-full border border-line p-0.5">
+                  {(['year', 'month', 'week'] as TrackerView[]).map((v) => (
+                    <button
+                      key={v}
+                      onClick={() => setView(v)}
+                      className={cn('rounded-full px-3 py-1 text-xs transition-colors', view === v ? 'bg-accent text-white' : 'text-muted')}
+                    >
+                      {v === 'year' ? t('Jahr', 'Year') : v === 'month' ? t('Monat', 'Month') : t('Woche', 'Week')}
+                    </button>
+                  ))}
                 </div>
                 <button onClick={() => setEditing(true)} className="btn-ghost !px-2" aria-label={t('Tracker bearbeiten', 'Edit tracker')}>
                   <Pencil className="h-4 w-4" />
                 </button>
               </div>
 
-              <PixelGrid year={year} valueByDate={valueByDate} catById={catById} onCell={setCellDate} />
+              {/* period nav */}
+              <div className="mb-4 flex items-center justify-center gap-2">
+                <button onClick={() => step(-1)} className="btn-ghost !px-2" aria-label={t('Zurück', 'Previous')}>
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <span className="min-w-[9rem] text-center text-lg font-medium">{headerLabel}</span>
+                <button onClick={() => step(1)} className="btn-ghost !px-2" aria-label={t('Vor', 'Next')}>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              {view === 'year' && <PixelGrid year={year} valueByDate={valueByDate} catById={catById} onCell={setCellDate} />}
+              {view === 'month' && (
+                <MonthGrid year={year} month0={month0} valueByDate={valueByDate} catById={catById} onCell={setCellDate} lang={lang} />
+              )}
+              {view === 'week' && (
+                <WeekRow weekStart={weekStart} valueByDate={valueByDate} catById={catById} onCell={setCellDate} lang={lang} />
+              )}
 
               {/* legend */}
               <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-line/60 pt-4">
@@ -279,6 +321,90 @@ function PixelGrid({
           )
         })}
       </div>
+    </div>
+  )
+}
+
+function MonthGrid({
+  year,
+  month0,
+  valueByDate,
+  catById,
+  onCell,
+  lang,
+}: {
+  year: number
+  month0: number
+  valueByDate: Map<string, string>
+  catById: Map<string, Category>
+  onCell: (date: string) => void
+  lang: 'de' | 'en'
+}) {
+  const total = daysInMonth(year, month0)
+  const lead = firstWeekday(year, month0)
+  return (
+    <div className="grid grid-cols-7 gap-1.5">
+      {WEEKDAYS[lang].map((w, i) => (
+        <div key={i} className="text-center text-[10px] text-muted">
+          {w}
+        </div>
+      ))}
+      {Array.from({ length: lead }, (_, i) => (
+        <div key={`lead-${i}`} />
+      ))}
+      {Array.from({ length: total }, (_, i) => {
+        const day = i + 1
+        const date = cellKey(year, month0, day)
+        const cat = valueByDate.get(date) ? catById.get(valueByDate.get(date)!) : undefined
+        return (
+          <button
+            key={day}
+            onClick={() => onCell(date)}
+            className="relative aspect-square rounded-lg border border-line/40"
+            style={cat ? { backgroundColor: cat.color, borderColor: 'transparent' } : undefined}
+            aria-label={date}
+          >
+            <span className={`absolute left-1 top-0.5 text-[10px] ${cat ? 'text-black/55' : 'text-muted'}`}>{day}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function WeekRow({
+  weekStart,
+  valueByDate,
+  catById,
+  onCell,
+  lang,
+}: {
+  weekStart: Date
+  valueByDate: Map<string, string>
+  catById: Map<string, Category>
+  onCell: (date: string) => void
+  lang: 'de' | 'en'
+}) {
+  return (
+    <div className="grid grid-cols-7 gap-2">
+      {Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(weekStart)
+        d.setDate(d.getDate() + i)
+        const date = ymd(d)
+        const cat = valueByDate.get(date) ? catById.get(valueByDate.get(date)!) : undefined
+        return (
+          <button
+            key={i}
+            onClick={() => onCell(date)}
+            className="flex aspect-[3/4] flex-col items-center justify-between rounded-xl border border-line/40 p-1.5"
+            style={cat ? { backgroundColor: cat.color, borderColor: 'transparent' } : undefined}
+            aria-label={date}
+          >
+            <span className={`text-[10px] ${cat ? 'text-black/55' : 'text-muted'}`}>{WEEKDAYS[lang][i]}</span>
+            <span className={`text-lg font-medium ${cat ? 'text-black/70' : 'text-ink'}`}>{d.getDate()}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }
