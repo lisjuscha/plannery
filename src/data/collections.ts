@@ -2,6 +2,7 @@
 export const COLLECTIONS = [
   'plannerEntries',
   'goals',
+  'sidequests',
   'habits',
   'habitLog',
   'trackers',

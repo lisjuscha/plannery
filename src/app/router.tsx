@@ -32,6 +32,7 @@ const Dehnen = lazy(() => import('@/modules/reset/Dehnen').then((m) => ({ defaul
 const Verlauf = lazy(() => import('@/modules/reset/Verlauf').then((m) => ({ default: m.Verlauf })))
 const Diary = lazy(() => import('@/modules/diary/Diary').then((m) => ({ default: m.Diary })))
 const GoalsPage = lazy(() => import('@/modules/goals/GoalsPage').then((m) => ({ default: m.GoalsPage })))
+const SidequestsPage = lazy(() => import('@/modules/sidequests/SidequestsPage').then((m) => ({ default: m.SidequestsPage })))
 
 const routes: RouteObject[] = [
   {
@@ -87,6 +88,7 @@ const routes: RouteObject[] = [
       },
       { path: 'diary', element: <Diary /> },
       { path: 'ziele', element: <GoalsPage /> },
+      { path: 'sidequests', element: <SidequestsPage /> },
       { path: 'sport', element: <SportWorkouts /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <Navigate to="/" replace /> },

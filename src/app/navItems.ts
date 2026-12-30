@@ -10,6 +10,7 @@ import {
   BookHeart,
   Target,
   Dumbbell,
+  Compass,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -43,6 +44,7 @@ export interface ModuleItem {
 /** Modules reached from the Übersicht hub (and toggleable in Settings). */
 export const MODULE_ITEMS: ModuleItem[] = [
   { key: 'goals', to: '/ziele', label: 'Vision', labelEn: 'Vision', tagline: 'aim & grow', icon: Target },
+  { key: 'sidequests', to: '/sidequests', label: 'Sidequests', labelEn: 'Sidequests', tagline: 'chase the spark', icon: Compass },
   { key: 'wellness', to: '/wellness/ernaehrung', label: 'Nourish', labelEn: 'Nourish', tagline: 'eat well', icon: Leaf },
   { key: 'sport', to: '/sport', label: 'Sport', labelEn: 'Sport', tagline: 'train & move', icon: Dumbbell },
   { key: 'reset', to: '/reset/atmen', label: 'Reset', labelEn: 'Reset', tagline: 'pause & breathe', icon: Sparkles },
