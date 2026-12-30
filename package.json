@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-plannery",
+    "test:e2e:emulator": "firebase emulators:exec --only auth,firestore --project demo-plannery \"playwright test --config playwright.emulator.config.ts\""
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
@@ -29,6 +31,7 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "firebase-tools": "^13.35.1",
     "jsdom": "^25.0.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
