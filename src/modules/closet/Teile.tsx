@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/i18n'
 import { compressImage } from '@/lib/image'
+import { Lightbox } from '@/components/ui/Lightbox'
 import {
   CLOTHING_CATEGORIES,
   SEASONS,
@@ -22,6 +23,7 @@ export function Teile() {
   const [editing, setEditing] = useState<ClosetItem | null>(null)
   const [creating, setCreating] = useState(false)
   const [filter, setFilter] = useState<ClothingCategory | 'Alle'>('Alle')
+  const [zoom, setZoom] = useState<string | null>(null)
 
   const shown = useMemo(
     () => (filter === 'Alle' ? items : items.filter((i) => i.category === filter)),
@@ -65,7 +67,9 @@ export function Teile() {
           <div key={it.id} className="card overflow-hidden">
             <div className="aspect-square bg-surface">
               {it.image ? (
-                <img src={it.image} alt={it.name} className="h-full w-full object-cover" />
+                <button type="button" onClick={() => setZoom(it.image!)} className="block h-full w-full" aria-label={t('Bild ansehen', 'View photo')}>
+                  <img src={it.image} alt={it.name} className="h-full w-full object-cover" />
+                </button>
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-line">
                   <Shirt className="h-10 w-10" />
@@ -114,6 +118,7 @@ export function Teile() {
           }}
         />
       </Modal>
+      {zoom && <Lightbox src={zoom} onClose={() => setZoom(null)} />}
     </div>
   )
 }
