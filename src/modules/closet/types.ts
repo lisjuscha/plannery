@@ -16,7 +16,10 @@ export interface ClosetItem extends BaseDoc {
   name: string
   category: ClothingCategory
   color?: string
+  /** @deprecated Single season of older items; new items use `seasons`. Kept for backward-compatible reads. */
   season?: Season
+  /** Seasons this item suits (multi-select). */
+  seasons?: Season[]
   /** Komprimiertes Foto als data:-URL (client-seitig verkleinert). */
   image?: string
 }

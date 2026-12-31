@@ -27,7 +27,7 @@ const PLAINTEXT: Record<string, string[]> = {
   recipes: ['tags'],
   workouts: ['type', 'day'],
   shoppingItems: ['checked'],
-  closetItems: ['category', 'season', 'image'],
+  closetItems: ['category', 'season', 'seasons', 'image'],
   outfits: ['date'],
   ingredients: ['category'],
   resetSessions: ['date', 'kind'],

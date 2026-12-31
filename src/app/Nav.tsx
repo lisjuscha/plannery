@@ -2,19 +2,22 @@ import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/cn'
 import { NAV_ITEMS } from './navItems'
 import { isEnabled, useModulePrefs } from './modulePrefs'
+import { useAnyModalOpen } from '@/components/ui/modalState'
 import { useT } from '@/i18n'
 
 /** Mobile: fixed bottom nav. Desktop (md+): left sidebar. */
 export function Nav() {
   const prefs = useModulePrefs()
   const t = useT()
+  const modalOpen = useAnyModalOpen()
   const items = NAV_ITEMS.filter((i) => isEnabled(prefs, i.key))
   return (
     <>
-      {/* Bottom nav (mobile) - floating liquid-glass bar */}
+      {/* Bottom nav (mobile) - floating liquid-glass bar. Hidden while a modal is
+          open so its backdrop-filter layer can't cover the sheet's buttons on iOS. */}
       <nav
         aria-label={t('Hauptnavigation', 'Main navigation')}
-        className="fixed inset-x-0 bottom-0 z-30 md:hidden"
+        className={cn('fixed inset-x-0 bottom-0 z-30 md:hidden', modalOpen && 'hidden')}
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       >
         <ul className="mx-3 flex items-stretch justify-between rounded-full border border-white/25 bg-card/55 px-1.5 shadow-lg ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-150">

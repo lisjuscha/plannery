@@ -98,7 +98,7 @@ export function Outfits() {
 
       <div className="space-y-4">
         {outfits.items.map((o) => {
-          const its = o.itemIds.map((id) => itemMap.get(id)).filter(Boolean) as ClosetItem[]
+          const its = (o.itemIds ?? []).map((id) => itemMap.get(id)).filter(Boolean) as ClosetItem[]
           return (
             <article key={o.id} className="card p-5">
               <div className="flex items-start justify-between gap-3">
@@ -164,20 +164,32 @@ function OutfitForm({
 }) {
   const t = useT()
   const [name, setName] = useState(outfit?.name ?? '')
-  const [date, setDate] = useState(outfit?.date ?? '')
   const [selected, setSelected] = useState<string[]>(outfit?.itemIds ?? [])
+  const [saving, setSaving] = useState(false)
 
   const toggle = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim() || selected.length === 0) return
-    onSave({ name: name.trim(), itemIds: selected, date: date || undefined })
+    if (saving || !name.trim() || selected.length === 0) return
+    setSaving(true)
+    try {
+      // The planned day is managed in the calendar, not here, so `date` is left untouched.
+      await onSave({ name: name.trim(), itemIds: selected })
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form
+      onSubmit={submit}
+      className="space-y-3"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault()
+      }}
+    >
       <label className="block text-sm">
         <span className="text-muted">{t('Name', 'Name')}</span>
         <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder={t('z.B. Büro-Look', 'e.g. office look')} />
@@ -209,16 +221,12 @@ function OutfitForm({
           )
         })}
       </div>
-      <label className="block text-sm">
-        <span className="text-muted">{t('Für Tag einplanen (optional)', 'Plan for a day (optional)')}</span>
-        <input type="date" className="input mt-1" value={date} onChange={(e) => setDate(e.target.value)} />
-      </label>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="btn-ghost" onClick={onCancel}>
           {t('Abbrechen', 'Cancel')}
         </button>
-        <button type="submit" className="btn-primary" disabled={selected.length === 0}>
-          {t('Speichern', 'Save')}
+        <button type="submit" className="btn-primary" disabled={saving || selected.length === 0}>
+          {saving ? t('Speichere…', 'Saving…') : t('Speichern', 'Save')}
         </button>
       </div>
     </form>

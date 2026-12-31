@@ -4,6 +4,7 @@ import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { toast } from '@/components/ui/toast'
+import { cn } from '@/lib/cn'
 import { useT } from '@/i18n'
 import { compressImage } from '@/lib/image'
 import { removeBg } from '@/lib/removeBg'
@@ -17,6 +18,11 @@ import {
   type ClothingCategory,
   type Season,
 } from './types'
+
+/** Effective seasons of an item: the new multi-field, else the legacy single field. */
+function itemSeasons(it: ClosetItem): Season[] {
+  return it.seasons ?? (it.season ? [it.season] : [])
+}
 
 export function Teile() {
   const t = useT()
@@ -83,6 +89,7 @@ export function Teile() {
                 <p className="truncate text-xs text-muted">
                   {t(it.category, CATEGORY_EN[it.category])}
                   {it.color ? ` · ${it.color}` : ''}
+                  {itemSeasons(it).length > 0 ? ` · ${itemSeasons(it).map((s) => t(s, SEASON_EN[s])).join(', ')}` : ''}
                 </p>
               </div>
               <div className="flex shrink-0">
@@ -139,10 +146,14 @@ function ItemForm({
   const [name, setName] = useState(item?.name ?? '')
   const [category, setCategory] = useState<ClothingCategory>(item?.category ?? 'Oberteile')
   const [color, setColor] = useState(item?.color ?? '')
-  const [season, setSeason] = useState<Season | ''>(item?.season ?? '')
+  const [seasons, setSeasons] = useState<Season[]>(item ? itemSeasons(item) : [])
   const [image, setImage] = useState<string | undefined>(item?.image)
   const [busy, setBusy] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [cutout, setCutout] = useState(true)
+
+  const toggleSeason = (s: Season) =>
+    setSeasons((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]))
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -163,20 +174,32 @@ function ItemForm({
     }
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim()) return
-    onSave({
-      name: name.trim(),
-      category,
-      color: color.trim() || undefined,
-      season: season || undefined,
-      image,
-    })
+    if (saving || !name.trim()) return
+    setSaving(true)
+    try {
+      await onSave({
+        name: name.trim(),
+        category,
+        color: color.trim() || undefined,
+        seasons: seasons.length ? seasons : undefined,
+        image,
+      })
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form
+      onSubmit={submit}
+      className="space-y-3"
+      onKeyDown={(e) => {
+        // Enter in a single-line field must not submit (and never double-save).
+        if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault()
+      }}
+    >
       <div className="flex items-center gap-3">
         <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface">
           {image ? (
@@ -200,24 +223,35 @@ function ItemForm({
         <span className="text-muted">{t('Name', 'Name')}</span>
         <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder={t('z.B. Leinenhemd beige', 'e.g. beige linen shirt')} />
       </label>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block text-sm">
-          <span className="text-muted">{t('Kategorie', 'Category')}</span>
-          <select className="input mt-1" value={category} onChange={(e) => setCategory(e.target.value as ClothingCategory)}>
-            {CLOTHING_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{t(c, CATEGORY_EN[c])}</option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm">
-          <span className="text-muted">{t('Saison', 'Season')}</span>
-          <select className="input mt-1" value={season} onChange={(e) => setSeason(e.target.value as Season | '')}>
-            <option value="">{t('egal', 'Any')}</option>
-            {SEASONS.map((s) => (
-              <option key={s} value={s}>{t(s, SEASON_EN[s])}</option>
-            ))}
-          </select>
-        </label>
+      <label className="block text-sm">
+        <span className="text-muted">{t('Kategorie', 'Category')}</span>
+        <select className="input mt-1" value={category} onChange={(e) => setCategory(e.target.value as ClothingCategory)}>
+          {CLOTHING_CATEGORIES.map((c) => (
+            <option key={c} value={c}>{t(c, CATEGORY_EN[c])}</option>
+          ))}
+        </select>
+      </label>
+      <div className="text-sm">
+        <span className="text-muted">{t('Saison (mehrere möglich)', 'Season (multiple)')}</span>
+        <div className="mt-1 flex flex-wrap gap-2">
+          {SEASONS.map((s) => {
+            const on = seasons.includes(s)
+            return (
+              <button
+                type="button"
+                key={s}
+                onClick={() => toggleSeason(s)}
+                aria-pressed={on}
+                className={cn(
+                  'rounded-full border px-3 py-1 text-sm transition-colors',
+                  on ? 'border-accent bg-accent text-white' : 'border-line text-muted hover:text-ink',
+                )}
+              >
+                {t(s, SEASON_EN[s])}
+              </button>
+            )
+          })}
+        </div>
       </div>
       <label className="block text-sm">
         <span className="text-muted">{t('Farbe (optional)', 'Color (optional)')}</span>
@@ -227,8 +261,8 @@ function ItemForm({
         <button type="button" className="btn-ghost" onClick={onCancel}>
           {t('Abbrechen', 'Cancel')}
         </button>
-        <button type="submit" className="btn-primary" disabled={busy}>
-          {t('Speichern', 'Save')}
+        <button type="submit" className="btn-primary" disabled={busy || saving}>
+          {saving ? t('Speichere…', 'Saving…') : t('Speichern', 'Save')}
         </button>
       </div>
     </form>

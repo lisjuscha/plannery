@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { deleteField } from 'firebase/firestore'
 import { useRepo } from '@/data/firestore'
 import { Modal } from '@/components/ui/Modal'
 import { toast } from '@/components/ui/toast'
@@ -89,7 +90,9 @@ export function Kalender() {
               toast(t('Outfit eingeplant', 'Outfit planned'))
             }}
             onRemove={async (id) => {
-              await update(id, { date: undefined })
+              // Clear the field outright - `undefined` would be ignored by
+              // ignoreUndefinedProperties and leave the outfit on the day.
+              await update(id, { date: deleteField() as unknown as undefined })
               toast(t('Aus dem Tag entfernt', 'Removed from the day'))
             }}
           />

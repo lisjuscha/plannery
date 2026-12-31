@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { popModal, pushModal } from './modalState'
 
 export function Modal({
   open,
@@ -17,9 +18,11 @@ export function Modal({
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
+    pushModal()
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
+      popModal()
     }
   }, [open, onClose])
 
